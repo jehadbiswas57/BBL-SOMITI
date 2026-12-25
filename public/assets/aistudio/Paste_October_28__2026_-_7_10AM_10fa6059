@@ -1,0 +1,1841 @@
+========================================================
+BBL SOMITI
+DIGITAL MANAGEMENT & FINANCIAL MANAGEMENT SYSTEM
+MASTER WEBSITE REQUIREMENT
+========================================================
+
+আমি একটি সম্পূর্ণ Digital Cooperative/Somiti Management
+System তৈরি করতে চাই।
+
+System Name:
+BBL SOMITI
+
+Slogan:
+"সততা, সেবা, একতা, প্রগতি"
+
+Foundation Date:
+01 June 2026
+
+Registered Office:
+চরঝিকড়ী পশ্চিম পাড়া, পাংশা, রাজবাড়ী, বাংলাদেশ
+
+Area:
+Whole Bangladesh
+
+Organization Type:
+Non-Profit Somiti / Organization
+
+Technology:
+Google Apps Script
+Google Sheets
+Google Drive
+HTML / CSS / JavaScript
+
+The entire system must work from ONE WEBSITE.
+
+The website must have a professional banking/financial-management
+style UI.
+
+Language:
+Bengali
+
+The system must be responsive for:
+Mobile
+Tablet
+Desktop
+
+
+========================================================
+1. CORE PRINCIPLE
+========================================================
+
+BBL SOMITI must operate like a professional digital
+financial management system.
+
+All important information must be connected.
+
+If a payment is entered and approved:
+
+Payment
+    ↓
+Transaction
+    ↓
+Account
+    ↓
+Member/Partner Balance
+    ↓
+Fund
+    ↓
+Dashboard
+    ↓
+Reports
+    ↓
+Receipt
+    ↓
+Audit Log
+
+Everything must update consistently.
+
+Never duplicate money.
+
+Never count customer savings as organization profit.
+
+Never count loan principal as profit.
+
+Never count insurance collection as normal profit.
+
+All financial categories must remain separate.
+
+
+========================================================
+2. USER & ROLE MANAGEMENT
+========================================================
+
+The Owner/Admin must be able to create unlimited users.
+
+Example:
+
+Admin
+Manager
+Accountant
+Loan Officer
+Collection Officer
+Data Entry Operator
+Partner
+Member
+Custom Role
+
+The Owner/Admin must be able to create custom roles.
+
+For every role, Admin can select permissions.
+
+Permission categories:
+
+VIEW
+ADD
+EDIT
+DELETE
+APPROVE
+REJECT
+EXPORT
+PRINT
+
+Permissions must be selectable module-by-module.
+
+Example:
+
+Dashboard
+✓ View
+
+Members
+✓ View
+✓ Add
+✓ Edit
+✗ Delete
+
+Loans
+✓ View
+✓ Add
+✓ Edit
+✓ Approve
+✗ Delete
+
+Partners
+✓ View
+✗ Edit
+
+Accounting
+✓ View
+✗ Edit
+
+Settings
+✗ View
+
+This permission system must be dynamic.
+
+Only Owner/Admin can change permissions unless permission
+has explicitly been granted.
+
+Default:
+Owner/Admin = Full Access
+
+Nobody should automatically receive Full Access.
+
+
+========================================================
+3. LOGIN SYSTEM
+========================================================
+
+Every user must have:
+
+User ID
+Password
+Name
+Phone
+Role
+Status
+Profile Photo
+Linked Member ID
+Linked Partner ID
+
+Login must be secure.
+
+After login, the system must identify:
+
+Who is logged in
+What is their role
+What permissions they have
+What data they are allowed to see
+
+A user must never see another user's private data
+unless permission allows it.
+
+
+========================================================
+4. OWNER / ADMIN CONTROL
+========================================================
+
+The Owner/Admin must have a dedicated:
+
+ADMIN CONTROL CENTER
+
+From there Admin can control:
+
+Users
+Roles
+Permissions
+Members
+Partners
+Loans
+Installments
+Savings
+Transactions
+Accounting
+Businesses
+Profit Distribution
+Documents
+Notices
+Reports
+Settings
+Website Branding
+Audit Logs
+
+
+========================================================
+5. WEBSITE SETTINGS
+========================================================
+
+Admin must be able to change:
+
+Website Name
+Organization Name
+Logo
+Favicon
+Slogan
+Address
+Phone
+WhatsApp
+Email
+Facebook Group
+Group Chat Link
+Customer Care Number
+Footer Text
+
+No code modification should be required for normal branding changes.
+
+Example:
+
+Website Name:
+BBL SOMITI
+
+Admin can change it to another name later.
+
+Admin can upload/change Logo from the website.
+
+Logo must be stored securely in Google Drive.
+
+
+========================================================
+6. NOTICE / ANNOUNCEMENT SYSTEM
+========================================================
+
+Admin must be able to create notices.
+
+Fields:
+
+Notice Title
+Notice Description
+Notice Type
+Publish Date
+Expiry Date
+Priority
+Status
+
+Notice types:
+
+General
+Important
+Payment
+Meeting
+Loan
+Emergency
+Holiday
+System
+
+Notices should appear on Dashboard.
+
+Admin can:
+
+Add Notice
+Edit Notice
+Publish Notice
+Unpublish Notice
+Delete Notice
+
+
+========================================================
+7. MAIN DASHBOARD
+========================================================
+
+Dashboard must be professional and easy to understand.
+
+MAIN FINANCIAL CARDS:
+
+Current Cash
+Total Fund
+Bank Balance
+Mobile Money Balance
+
+Total Partner Capital
+Total Admission Fee
+Total Loan Disbursed
+Total Loan Outstanding
+Total Loan Recovered
+Total Customer Savings
+Insurance Fund
+Reserve Fund
+
+Monthly Collection
+Today's Collection
+Today's Expense
+Today's Income
+
+Business Investment
+Business Revenue
+Business Expense
+Business Profit/Loss
+
+Total Income
+Total Expense
+Net Profit/Loss
+
+
+========================================================
+8. CURRENT CASH VS TOTAL FUND
+========================================================
+
+IMPORTANT:
+
+Current Cash means:
+
+Actual money currently available in cash/bank/mobile
+money after considering actual transactions.
+
+Total Fund means the organization's overall available
+financial resources/categories.
+
+Do NOT double count Loan Receivable.
+
+Customer Savings must remain separately identifiable.
+
+Example:
+
+Partner Capital = 100,000
+Admission Fee = 5,000
+Loan Outstanding = 80,000
+Customer Savings = 20,000
+
+These must NOT simply be added together and displayed
+as organization profit.
+
+Dashboard must clearly separate:
+
+OWNER/ORGANIZATION MONEY
+CUSTOMER MONEY
+PARTNER MONEY
+LOAN RECEIVABLE
+INSURANCE FUND
+BUSINESS MONEY
+
+
+========================================================
+9. FUND STRUCTURE
+========================================================
+
+Create separate logical funds:
+
+1. General / Operating Fund
+2. Admission Fee Fund
+3. Partner Capital
+4. Customer Savings Fund
+5. Insurance / Bima Fund
+6. Loan Receivable
+7. Business Fund
+8. Profit / Reserve Fund
+
+Customer Savings:
+
+NOT organizational profit.
+
+Insurance:
+
+NOT automatically organizational profit.
+
+Loan Principal:
+
+NOT profit.
+
+Loan Profit:
+
+Actual income.
+
+Business Profit:
+
+Calculated separately.
+
+
+========================================================
+10. MEMBER / CUSTOMER SYSTEM
+========================================================
+
+IMPORTANT:
+
+In BBL SOMITI terminology:
+
+Member = customer/borrower.
+
+Partner/Investor = separate category.
+
+Member profile must contain:
+
+Member ID
+Name
+Father Name
+Mother Name
+Date of Birth
+NID
+Phone
+Alternative Phone
+Address
+Nominee Name
+Nominee Phone
+Nominee Relation
+Join Date
+Admission Fee
+Initial Savings
+Status
+Profile Photo
+Notes
+
+Documents:
+
+NID
+Application
+Membership Form
+Nominee Document
+Loan Agreement
+Other Documents
+
+
+========================================================
+11. CUSTOMER PROFILE
+========================================================
+
+When Admin opens a customer:
+
+Show:
+
+Personal Information
+Profile Photo
+Documents
+Loan Information
+Installment Information
+Savings Information
+Payment History
+Outstanding Amount
+Total Paid
+Total Savings
+Insurance
+Loan Profit
+Next Due Date
+Overdue Amount
+Receipts
+
+Customer Statement must be available.
+
+
+========================================================
+12. CUSTOMER INSTALLMENT SYSTEM
+========================================================
+
+Create an:
+
+INSTALLMENT COLLECTION CENTER
+
+Admin can search by:
+
+Member ID
+Name
+Phone
+Loan ID
+
+After selecting customer:
+
+Show:
+
+Loan Amount
+Total Payable
+Paid
+Outstanding
+Next Installment
+Due Date
+Savings Balance
+
+Admin can enter:
+
+Installment Amount
+Savings Amount
+Payment Method
+Payment Date
+Notes
+
+Payment methods:
+
+Cash
+Bank
+bKash
+Nagad
+Rocket
+Other
+
+
+========================================================
+13. PAYMENT APPROVAL SYSTEM
+========================================================
+
+Customer can also submit payment request.
+
+Example:
+
+Customer enters:
+
+Installment:
+5,000 BDT
+
+Savings:
+500 BDT
+
+Payment Method:
+bKash
+
+Status:
+
+PENDING
+
+Admin sees:
+
+Pending Payment Requests
+
+Admin can:
+
+APPROVE
+REJECT
+
+If APPROVED:
+
+Transaction is posted.
+
+Member account updates.
+
+Loan balance updates.
+
+Savings balance updates.
+
+Dashboard updates.
+
+Fund updates.
+
+Receipt generated.
+
+Audit log created.
+
+If REJECTED:
+
+No financial balance should change.
+
+
+========================================================
+14. INSTALLMENT ALLOCATION
+========================================================
+
+Payment must be allocated correctly.
+
+Priority:
+
+Penalty
+Insurance
+Loan Profit
+Loan Principal
+Savings
+
+However savings must remain separately tracked.
+
+Example:
+
+Customer pays:
+
+5,000
+
+System calculates the applicable allocation
+according to the installment schedule.
+
+Never mix savings with profit.
+
+
+========================================================
+15. LOAN SYSTEM
+========================================================
+
+Loan module must contain:
+
+Loan ID
+Member ID
+Loan Date
+Principal
+Profit Rate
+Profit Amount
+Insurance Rate
+Insurance Amount
+Advance Savings Rate
+Advance Savings Amount
+Total Payable
+Loan Term
+Installment Type
+Number of Installments
+Installment Amount
+First Due Date
+Next Due Date
+Last Due Date
+Paid Amount
+Paid Principal
+Paid Profit
+Paid Insurance
+Paid Savings
+Outstanding
+Status
+
+Loan Terms:
+
+1 Year
+2 Years
+3 Years
+
+Installment:
+
+Weekly
+Monthly
+
+
+========================================================
+16. CURRENT LOAN RULE
+========================================================
+
+Current Loan Profit:
+
+10%
+
+Customer Loan Insurance:
+
+0.5%
+
+Advance Savings:
+
+5%
+
+Example:
+
+Loan = 50,000
+
+Profit:
+5,000
+
+Insurance:
+250
+
+Advance Savings:
+2,500
+
+Loan payable excluding advance savings:
+
+55,250
+
+Advance savings remains customer savings.
+
+It must NOT be treated as profit.
+
+
+========================================================
+17. PARTNER SYSTEM
+========================================================
+
+Partners are investors/owners.
+
+Partner profile:
+
+Partner ID
+Name
+Father Name
+Mother Name
+DOB
+NID
+Phone
+Address
+Nominee
+Join Date
+Initial Capital
+Current Capital
+Ownership %
+Profit Share %
+Loss Share %
+Profit Received
+Profit Payable
+Documents
+Profile Photo
+
+Partner must have a dedicated dashboard.
+
+
+========================================================
+18. PARTNER DASHBOARD
+========================================================
+
+Partner login করলে only permitted information দেখবে.
+
+Example:
+
+Total Customers
+Their Own Capital
+Ownership %
+Profit Share %
+Documents
+Today's Business Income
+Today's Business Expense
+Own Deposit History
+Monthly 2,500 Deposit Status
+Initial 10,000 Deposit Status
+Business Investment
+Profit Received
+Profit Payable
+
+Partner cannot edit anything by default.
+
+
+========================================================
+19. PARTNER PERMISSION
+========================================================
+
+Admin can choose exactly what each partner can see.
+
+Example Partner A:
+
+Dashboard ✓
+Own Capital ✓
+Own Documents ✓
+Business A ✓
+Business B ✗
+Members ✗
+Loans ✗
+Accounting ✗
+Settings ✗
+
+Partner B may have different permissions.
+
+Each partner can have different visibility.
+
+
+========================================================
+20. PARTNER PROFIT
+========================================================
+
+Partner profit must be controlled by Admin.
+
+Admin can manually enter/edit:
+
+Profit Allocated
+Profit Received
+Profit Payable
+Profit Distribution Date
+Reference
+
+Once saved:
+
+Partner sees it in own account.
+
+Partner cannot edit it unless explicit permission
+is granted.
+
+
+========================================================
+21. PARTNER DEPOSIT SYSTEM
+========================================================
+
+Track:
+
+Initial Deposit
+Monthly Deposit
+Additional Capital
+Capital Withdrawal
+Current Capital
+
+Example:
+
+Initial Required:
+10,000 BDT
+
+Monthly:
+2,500 BDT
+
+System must show:
+
+January ✓ Paid
+February ✓ Paid
+March ✗ Missed
+April ✓ Paid
+
+Also show:
+
+Total Required
+Total Paid
+Outstanding
+
+
+========================================================
+22. BUSINESS MANAGEMENT SYSTEM
+========================================================
+
+BBL SOMITI may operate multiple businesses.
+
+Create:
+
+BUSINESS CENTER
+
+Each business:
+
+Business ID
+Business Name
+Business Type
+Description
+Start Date
+Registration No
+Address
+Phone
+Email
+Initial Capital
+Current Capital
+Revenue
+Cost
+Expense
+Net Profit
+Net Loss
+Reserve
+Distributable Profit
+Bank Account
+Cash Balance
+Status
+Documents
+
+
+========================================================
+23. BUSINESS ACCOUNTING
+========================================================
+
+Every business must track:
+
+Income
+Cost
+Expense
+Assets
+Liabilities
+Capital
+Profit
+Loss
+
+Income categories example:
+
+Sales
+Service
+Commission
+Other Income
+
+Expense categories:
+
+Raw Materials
+Salary
+Rent
+Electricity
+Transport
+Marketing
+Maintenance
+Office
+Other Expense
+
+Admin can create custom categories.
+
+
+========================================================
+24. BUSINESS PROFIT CALCULATION
+========================================================
+
+Net Profit:
+
+Revenue
+- Cost
+- Expenses
+= Net Profit
+
+Then:
+
+Net Profit
+- Reserve
+= Distributable Profit
+
+Partner distribution must be based on configured
+Profit Share %.
+
+
+========================================================
+25. BUSINESS PARTNERS
+========================================================
+
+A business can have multiple partners.
+
+For each business partner:
+
+Capital Contributed
+Additional Capital
+Capital Withdrawn
+Current Capital
+Ownership %
+Profit Share %
+Loss Share %
+Profit Allocated
+Profit Received
+Profit Payable
+Loss Allocated
+
+
+========================================================
+26. TRANSACTION SYSTEM
+========================================================
+
+All financial activities must create transactions.
+
+Types:
+
+Loan Disbursement
+Loan Collection
+Savings Deposit
+Savings Withdrawal
+Partner Investment
+Partner Withdrawal
+Partner Profit
+Partner Loss
+Business Income
+Business Expense
+Transfer
+Adjustment
+Fee
+Penalty
+Refund
+
+
+========================================================
+27. TRANSACTION STATUS
+========================================================
+
+Transactions must support:
+
+Pending
+Approved
+Posted
+Reversed
+Cancelled
+
+Flow:
+
+PENDING
+↓
+APPROVED
+↓
+POSTED
+
+Only POSTED transactions affect final accounting.
+
+Rejected/cancelled transactions must not affect balances.
+
+
+========================================================
+28. DOUBLE ENTRY ACCOUNTING
+========================================================
+
+Use double-entry accounting.
+
+Example:
+
+Loan Disbursement:
+
+Debit:
+Loan Receivable
+
+Credit:
+Cash/Bank
+
+Loan Collection:
+
+Debit:
+Cash/Bank
+
+Credit:
+Loan Receivable
+
+Credit:
+Loan Profit Income
+
+Credit:
+Insurance Fund/Account
+
+Credit:
+Customer Savings Liability
+
+
+Partner Investment:
+
+Debit:
+Cash/Bank
+
+Credit:
+Partner Capital
+
+
+Business Expense:
+
+Debit:
+Expense
+
+Credit:
+Cash/Bank
+
+
+========================================================
+29. CASH / BANK / MOBILE MONEY
+========================================================
+
+Track separately:
+
+Cash
+Bank
+bKash
+Nagad
+Rocket
+Other
+
+Admin can transfer:
+
+Cash → Bank
+Bank → Cash
+Bank → Mobile
+Mobile → Bank
+
+Transfers must not create artificial income.
+
+
+========================================================
+30. RECEIPT SYSTEM
+========================================================
+
+Every approved financial collection should generate
+a digital receipt.
+
+Receipt:
+
+Receipt ID
+Transaction ID
+Date
+Member/Partner
+Amount
+Payment Method
+Previous Balance
+New Balance
+Received By
+Reference
+QR/Verification Code
+
+Receipt should be printable.
+
+
+========================================================
+31. DOCUMENT MANAGEMENT
+========================================================
+
+Every Member and Partner can have documents.
+
+Drive structure:
+
+BBL_SOMITI_FILES/
+
+ORGANIZATION/
+    LOGO/
+
+MEMBERS/
+    BBL-M-0001/
+        PROFILE/
+        DOCUMENTS/
+
+PARTNERS/
+    BBL-P-0001/
+        PROFILE/
+        DOCUMENTS/
+
+BUSINESSES/
+    BBL-B-0001/
+        DOCUMENTS/
+
+
+Document types:
+
+Profile Photo
+NID
+Application
+Membership Form
+Nominee Document
+Loan Document
+Agreement
+Investment Document
+Business Document
+Bank Document
+Receipt
+Other
+
+
+========================================================
+32. DOCUMENT SECURITY
+========================================================
+
+Documents must NOT be public.
+
+Do not use:
+
+Anyone with the link
+
+for sensitive documents.
+
+Only authorized users should access them.
+
+Member:
+Own documents only.
+
+Partner:
+Own documents only.
+
+Admin:
+All documents.
+
+Manager:
+Only according to permission.
+
+
+========================================================
+33. REPORT SYSTEM
+========================================================
+
+Reports:
+
+Daily Report
+Weekly Report
+Monthly Report
+Annual Report
+
+Financial Reports:
+
+Cash Report
+Bank Report
+Mobile Money Report
+Income Report
+Expense Report
+Profit/Loss
+Loan Report
+Loan Outstanding
+Loan Recovery
+Savings Report
+Insurance Report
+Admission Fee Report
+Partner Capital Report
+Partner Profit Report
+Business Report
+Transaction Report
+Audit Report
+
+
+========================================================
+34. CUSTOMER STATEMENT
+========================================================
+
+Customer can view:
+
+Opening Balance
+Loan
+Installment
+Payment
+Savings
+Insurance
+Profit
+Outstanding
+Current Balance
+
+Date-wise transaction history.
+
+
+========================================================
+35. PARTNER STATEMENT
+========================================================
+
+Partner can view:
+
+Opening Capital
+Deposit
+Additional Capital
+Withdrawal
+Profit
+Profit Received
+Current Capital
+Business Investment
+
+Date-wise history.
+
+
+========================================================
+36. AUDIT LOG
+========================================================
+
+Every important action must be logged.
+
+Example:
+
+User
+Role
+Action
+Reference ID
+Old Value
+New Value
+Date
+Time
+
+Actions:
+
+Create
+Edit
+Delete
+Approve
+Reject
+Post
+Reverse
+Login
+Logout
+Permission Change
+Settings Change
+
+
+========================================================
+37. ADMIN EDIT CONTROL
+========================================================
+
+IMPORTANT:
+
+Nobody can edit financial information by default.
+
+Owner/Admin has full control.
+
+Managers/others can only edit if Admin explicitly
+grants EDIT permission.
+
+Partner cannot edit their own capital/profit.
+
+Member cannot edit loan/savings records.
+
+Customer payment request is PENDING until Admin approval.
+
+
+========================================================
+38. DASHBOARD DESIGN
+========================================================
+
+Use a modern banking dashboard.
+
+Left sidebar:
+
+Dashboard
+Customers
+Partners
+Loans
+Installments
+Savings
+Transactions
+Accounting
+Businesses
+Profit Distribution
+Reports
+Documents
+Notifications
+Users & Roles
+Settings
+Audit Logs
+
+Top:
+
+Logo
+Website Name
+Notification Bell
+User Profile
+Role
+Logout
+
+
+========================================================
+39. MOBILE DESIGN
+========================================================
+
+Website must work perfectly on mobile.
+
+Sidebar becomes mobile drawer.
+
+Financial cards become responsive.
+
+Tables become horizontally scrollable.
+
+Forms must be mobile friendly.
+
+
+========================================================
+40. COLOR / BRANDING
+========================================================
+
+BBL SOMITI brand:
+
+Green
+Gold
+White
+
+Professional financial institution appearance.
+
+Avoid excessive animation.
+
+Use clean cards.
+
+Use clear Bengali typography.
+
+Use icons.
+
+Use status badges:
+
+Green = Approved/Paid
+Yellow = Pending
+Red = Overdue/Rejected
+Blue = Information
+
+
+========================================================
+41. SEARCH
+========================================================
+
+Global search:
+
+Member ID
+Partner ID
+Loan ID
+Transaction ID
+Receipt ID
+Business ID
+Phone
+Name
+
+
+========================================================
+42. NOTIFICATIONS
+========================================================
+
+Notifications:
+
+New Payment Request
+Payment Approved
+Payment Rejected
+Installment Due
+Installment Overdue
+Loan Approved
+Loan Disbursed
+Profit Distributed
+New Notice
+Document Uploaded
+
+
+========================================================
+43. DATA RELATION
+========================================================
+
+Every record must be connected using IDs.
+
+Example:
+
+Member ID
+    ↓
+Loan ID
+    ↓
+Installment ID
+    ↓
+Transaction ID
+    ↓
+Receipt ID
+    ↓
+Accounting Entry
+
+
+Partner:
+
+Partner ID
+    ↓
+Partner Transaction
+    ↓
+Business
+    ↓
+Profit Distribution
+
+
+Business:
+
+Business ID
+    ↓
+Business Transaction
+    ↓
+Revenue/Expense
+    ↓
+Profit/Loss
+    ↓
+Partner Distribution
+
+
+========================================================
+44. DATABASE
+========================================================
+
+Use Google Sheets as database.
+
+Sheets:
+
+SETTINGS
+USERS
+MEMBERS
+PARTNERS
+LOANS
+INSTALLMENTS
+SAVINGS
+TRANSACTIONS
+ACCOUNTING
+RECEIPTS
+AUDIT_LOGS
+NOTIFICATIONS
+REPORT_DATA
+BUSINESSES
+BUSINESS_PARTNERS
+BUSINESS_TRANSACTIONS
+PROFIT_DISTRIBUTIONS
+PARTNER_TRANSACTIONS
+DOCUMENTS
+
+
+========================================================
+45. GOOGLE DRIVE
+========================================================
+
+Use Google Drive for:
+
+Logo
+Profile Photos
+Member Documents
+Partner Documents
+Business Documents
+Receipts
+
+
+========================================================
+46. IMPORTANT FINANCIAL RULES
+========================================================
+
+1. Customer Savings ≠ Profit
+
+2. Loan Principal ≠ Profit
+
+3. Insurance ≠ Normal Profit
+
+4. Partner Capital ≠ Income
+
+5. Business Revenue ≠ Business Profit
+
+6. Business Expense must be deducted
+
+7. Loan Profit = Income
+
+8. Penalty = Separate Income
+
+9. Transfers ≠ Income
+
+10. Reversed transaction must not remain in final balance.
+
+
+========================================================
+47. APPROVAL ENGINE
+========================================================
+
+Every financial operation should support:
+
+Draft
+Pending
+Approved
+Posted
+Rejected
+Cancelled
+Reversed
+
+Financial balance changes only when transaction is
+successfully approved/posted according to the configured workflow.
+
+
+========================================================
+48. ERROR HANDLING
+========================================================
+
+Never show technical errors to normal users.
+
+Show Bengali messages.
+
+Example:
+
+"পেমেন্ট সফলভাবে জমা হয়েছে।"
+
+"অনুমোদনের অপেক্ষায় রয়েছে।"
+
+"পেমেন্ট অনুমোদন করা যায়নি।"
+
+"তথ্য সংরক্ষণ করা সম্ভব হয়নি। আবার চেষ্টা করুন।"
+
+
+========================================================
+49. SECURITY
+========================================================
+
+Server-side permission checking is mandatory.
+
+Do not rely only on hiding buttons in frontend.
+
+Even if a user manually calls a function, server must
+verify:
+
+Session
+Role
+Permission
+Ownership
+
+Sensitive information must never be returned to unauthorized users.
+
+
+========================================================
+50. IMPORTANT FRONTEND RULE
+========================================================
+
+Frontend must communicate with Apps Script backend using:
+
+google.script.run
+
+All calls must have:
+
+withSuccessHandler()
+withFailureHandler()
+
+Loading state must be shown while waiting.
+
+Never freeze the page.
+
+Google Apps Script HTML Service uses asynchronous
+server-function calls, so the UI must be designed accordingly.
+
+
+========================================================
+51. SETTINGS PANEL
+========================================================
+
+Admin Settings must contain:
+
+Organization Name
+Website Name
+Logo
+Slogan
+Address
+
+Admission Fee
+Loan Profit Rate
+Insurance Rate
+Advance Savings Rate
+Allowed Loan Terms
+Installment Type
+Penalty Rules
+
+Customer Care
+WhatsApp
+Email
+Facebook
+Group Link
+
+Business Reserve %
+Profit Distribution
+
+System Status
+
+
+========================================================
+52. CURRENT DEFAULT VALUES
+========================================================
+
+Admission Fee:
+100 BDT
+
+Loan Profit:
+10%
+
+Customer Loan Insurance:
+0.5%
+
+Advance Savings:
+5%
+
+Maximum Active Loan:
+1
+
+Loan Terms:
+1 / 2 / 3 Years
+
+Installment:
+Weekly / Monthly
+
+Default:
+Monthly
+
+Overdue Penalty:
+Disabled unless Admin enables it.
+
+
+========================================================
+53. OWNER CONTROL
+========================================================
+
+There must be ONE highest-level Owner/Admin account.
+
+Owner can:
+
+Create Admins
+Create Managers
+Create Roles
+Assign Permissions
+Change Passwords
+Disable Users
+Change Website Name
+Change Logo
+Create Notices
+Edit Financial Rules
+Approve Payments
+Edit Records
+View All Data
+Manage Documents
+Manage Businesses
+Manage Partners
+Manage Customers
+Manage Accounting
+View Audit Logs
+
+
+========================================================
+54. NO UNAUTHORIZED EDIT
+========================================================
+
+Frontend buttons are not enough.
+
+Server must verify permissions.
+
+Example:
+
+if user has:
+
+MEMBERS_VIEW
+
+then can view.
+
+If user does not have:
+
+MEMBERS_EDIT
+
+then edit request must be rejected by backend.
+
+
+========================================================
+55. FINAL USER EXPERIENCE
+========================================================
+
+When Owner logs in:
+
+Show complete Admin Dashboard.
+
+When Manager logs in:
+
+Show only permitted modules.
+
+When Partner logs in:
+
+Show only partner-permitted information.
+
+When Member logs in:
+
+Show only their own account.
+
+When customer submits payment:
+
+PENDING
+
+Admin approves:
+
+POSTED
+
+Then:
+
+Loan updated
+Savings updated
+Transaction created
+Accounting updated
+Receipt generated
+Dashboard updated
+Notification generated
+Audit logged
+
+
+========================================================
+56. MOST IMPORTANT REQUIREMENT
+========================================================
+
+The entire website must behave as ONE CONNECTED SYSTEM.
+
+Do NOT create separate disconnected demo pages.
+
+Do NOT use fake financial data.
+
+Do NOT hard-code dashboard numbers.
+
+All dashboard values must come from Google Sheets/database.
+
+All financial calculations must come from centralized rules.
+
+All permissions must be server-side validated.
+
+All financial changes must create transactions.
+
+All important changes must create audit logs.
+
+
+========================================================
+57. DEVELOPMENT APPROACH
+========================================================
+
+Build the system in phases but maintain ONE architecture.
+
+Phase 1:
+Login + User + Role + Permission
+
+Phase 2:
+Dashboard + Settings + Branding
+
+Phase 3:
+Members + Documents
+
+Phase 4:
+Partners + Capital
+
+Phase 5:
+Loans + Installments + Savings
+
+Phase 6:
+Transactions + Accounting
+
+Phase 7:
+Payment Approval
+
+Phase 8:
+Business Management
+
+Phase 9:
+Profit Distribution
+
+Phase 10:
+Reports + Receipts + Audit
+
+Phase 11:
+Security Hardening
+
+Phase 12:
+Final Testing
+
+
+========================================================
+58. FINAL QUALITY REQUIREMENT
+========================================================
+
+The website should look like a professional financial
+management platform.
+
+It should NOT look like:
+
+A simple Google Sheet
+A basic HTML form
+A school project
+A temporary demo
+
+It should look like:
+
+A professional digital Somiti/Financial Management System.
+
+Use:
+
+Modern Dashboard
+Responsive UI
+Professional Tables
+Search
+Filters
+Modal Forms
+Charts
+Status Badges
+Notifications
+Receipts
+Statements
+Reports
+Role-Based Access
+Permission Management
+Audit Trail
+
+
+========================================================
+END OF MASTER REQUIREMENT
+========================================================

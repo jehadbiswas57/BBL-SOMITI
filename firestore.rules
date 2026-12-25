@@ -1,0 +1,1061 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Connectivity Verification Endpoint (Zero PII)
+    match /test/{docId} {
+      allow get: if docId == 'connection';
+    }
+
+    // =========================================================================
+    // 3. Global Hardened Helper Primitives
+    // =========================================================================
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(ownerUid) {
+      return isVerifiedUser() && ownerUid is string && request.auth.uid == ownerUid;
+    }
+
+    function isAuthorizedEmail(data) {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && data.authorizedEmails is list
+        && request.auth.token.email.lower() in data.authorizedEmails;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'jehadbiswas57@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser()
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isPortalUidMatch(data) {
+      return isSignedIn()
+        && 'portalUid' in data
+        && data.portalUid is string
+        && data.portalUid.size() > 0
+        && request.auth.uid == data.portalUid;
+    }
+
+    function isPartnerPortalToken() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email.size() <= 200
+        && request.auth.token.email.lower().matches('^ptr_[a-z0-9_\\-]+@portal\\.bblsomiti\\.app$');
+    }
+
+    function partnerDocData(partnerId) {
+      return get(/databases/$(database)/documents/partners/$(partnerId)).data;
+    }
+
+    function isActingAsActivePartner(actorPartnerId) {
+      return isValidId(actorPartnerId)
+        && exists(/databases/$(database)/documents/partners/$(actorPartnerId))
+        && partnerDocData(actorPartnerId).status == 'ACTIVE'
+        && (
+          (
+            isPartnerPortalToken()
+            && 'portalUid' in partnerDocData(actorPartnerId)
+            && partnerDocData(actorPartnerId).portalUid == request.auth.uid
+          )
+          || (
+            isVerifiedUser()
+            && request.auth.token.email is string
+            && request.auth.token.email.size() <= 200
+            && (
+              request.auth.token.email.lower() in partnerDocData(actorPartnerId).authorizedEmails
+              || (
+                partnerDocData(actorPartnerId).linkedGoogleEmail.size() > 0
+                && request.auth.token.email.lower() == partnerDocData(actorPartnerId).linkedGoogleEmail.lower()
+              )
+            )
+          )
+        );
+    }
+
+    function canReadRow(data) {
+      return isBootstrappedAdmin()
+        || isOwner(data.ownerUid)
+        || isAuthorizedEmail(data)
+        || isPortalUidMatch(data);
+    }
+
+    function canPartnerReadRow(data) {
+      return (isPartnerPortalToken()
+          && 'partnerScope' in data
+          && data.partnerScope is string
+          && data.partnerScope.size() <= 32
+          && data.partnerScope == 'PARTNER_VIEW')
+        || (isVerifiedUser()
+          && request.auth.token.email is string
+          && request.auth.token.email.size() <= 200
+          && 'partnerEmails' in data
+          && data.partnerEmails is list
+          && data.partnerEmails.size() <= 50
+          && request.auth.token.email.lower() in data.partnerEmails);
+    }
+
+    function hasOptionalPortalUid(data) {
+      return !('portalUid' in data) || (data.portalUid is string && data.portalUid.size() <= 128);
+    }
+
+    function hasOptionalSubmittedByPartnerId(data) {
+      return !('submittedByPartnerId' in data)
+        || (data.submittedByPartnerId is string && isValidId(data.submittedByPartnerId));
+    }
+
+    function hasOptionalPartnerScope(data) {
+      return !('partnerScope' in data)
+        || (data.partnerScope is string
+            && data.partnerScope.size() <= 32
+            && data.partnerScope in ['PARTNER_VIEW']);
+    }
+
+    function hasOptionalPartnerEmails(data) {
+      return !('partnerEmails' in data)
+        || (data.partnerEmails is list
+            && data.partnerEmails.size() <= 50
+            && (data.partnerEmails.size() == 0
+                || (data.partnerEmails[0] is string && data.partnerEmails[0].size() <= 200)));
+    }
+
+    function hasValidAuthorizedEmails(data) {
+      return data.authorizedEmails is list
+        && data.authorizedEmails.size() <= 10
+        && (data.authorizedEmails.size() == 0
+            || (data.authorizedEmails[0] is string && data.authorizedEmails[0].size() <= 200));
+    }
+
+    function hasValidCreateTimestamps(data) {
+      return data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    function hasValidUpdateTimestamps(data) {
+      return data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.createdAt == existing().createdAt
+        && data.updatedAt == request.time
+        && data.ownerUid == existing().ownerUid;
+    }
+
+    // =========================================================================
+    // 4. Validation Blueprints (Anti-Update-Gap)
+    // =========================================================================
+    function isValidAdminUser(data, adminUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'addedBy', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == adminUid && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.role in ['SUPER_ADMIN', 'ADMIN']
+        && data.addedBy is string && data.addedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSomitiSettings(data, settingId) {
+      return data.keys().hasAll(['id', 'category', 'ownerUid', 'authorizedEmails', 'payload', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'category', 'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'payload', 'updatedBy', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == settingId && isValidId(data.id)
+        && data.category in ['BRANDING', 'FORMULA', 'FINANCIAL_STATE', 'PARTNER_SETTINGS', 'ROLES', 'USERS', 'COUNTERS', 'AUDITS', 'CO_ADMINS', 'CONSTITUTION', 'PORTAL_POLICY']
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && data.payload is map
+        && data.updatedBy is string && data.updatedBy.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRequest(data, requestUid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'status', 'note', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'status', 'note', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == requestUid && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 200
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.status in ['PENDING', 'APPROVED', 'REJECTED']
+        && data.note is string && data.note.size() <= 300
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMember(data, memberId) {
+      return data.keys().hasAll([
+          'id', 'fullNameBn', 'fullNameEn', 'mobileNumber', 'nidNumber', 'address', 'status',
+          'ownerUid', 'authorizedEmails', 'linkedGoogleEmail',
+          'admissionFeeRequired', 'admissionFeePaid', 'admissionFeeStatus',
+          'insuranceFeeRequired', 'insuranceFeePaid', 'insuranceStatus',
+          'initialSavingsRequired', 'initialSavingsPaid', 'initialSavingsStatus',
+          'currentLoanOutstanding', 'totalLoanDisbursedAmount', 'totalLoanPrincipalPaid', 'totalLoanProfitPaid',
+          'totalSavingsDeposits', 'totalSavingsWithdrawals', 'currentSavingsBalance',
+          'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'fullNameBn', 'fullNameEn', 'mobileNumber', 'nidNumber', 'address', 'status',
+          'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'linkedGoogleEmail', 'portalUid',
+          'admissionFeeRequired', 'admissionFeePaid', 'admissionFeeStatus',
+          'insuranceFeeRequired', 'insuranceFeePaid', 'insuranceStatus',
+          'initialSavingsRequired', 'initialSavingsPaid', 'initialSavingsStatus',
+          'currentLoanOutstanding', 'totalLoanDisbursedAmount', 'totalLoanPrincipalPaid', 'totalLoanProfitPaid',
+          'totalSavingsDeposits', 'totalSavingsWithdrawals', 'currentSavingsBalance',
+          'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == memberId && isValidId(data.id)
+        && data.fullNameBn is string && data.fullNameBn.size() <= 120
+        && data.fullNameEn is string && data.fullNameEn.size() <= 120
+        && data.mobileNumber is string && data.mobileNumber.size() <= 30
+        && data.nidNumber is string && data.nidNumber.size() <= 40
+        && data.address is string && data.address.size() <= 300
+        && data.status in ['ACTIVE', 'INACTIVE', 'SUSPENDED', 'ARCHIVED']
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && hasOptionalPortalUid(data)
+        && data.linkedGoogleEmail is string && data.linkedGoogleEmail.size() <= 200
+        && data.admissionFeeRequired is number && data.admissionFeeRequired >= 0
+        && data.admissionFeePaid is number && data.admissionFeePaid >= 0
+        && data.admissionFeeStatus in ['PAID', 'PARTIAL', 'PENDING']
+        && data.insuranceFeeRequired is number && data.insuranceFeeRequired >= 0
+        && data.insuranceFeePaid is number && data.insuranceFeePaid >= 0
+        && data.insuranceStatus in ['PAID', 'PARTIAL', 'PENDING']
+        && data.initialSavingsRequired is number && data.initialSavingsRequired >= 0
+        && data.initialSavingsPaid is number && data.initialSavingsPaid >= 0
+        && data.initialSavingsStatus in ['PAID', 'PARTIAL', 'PENDING']
+        && data.currentLoanOutstanding is number && data.currentLoanOutstanding >= 0
+        && data.totalLoanDisbursedAmount is number && data.totalLoanDisbursedAmount >= 0
+        && data.totalLoanPrincipalPaid is number && data.totalLoanPrincipalPaid >= 0
+        && data.totalLoanProfitPaid is number && data.totalLoanProfitPaid >= 0
+        && data.totalSavingsDeposits is number && data.totalSavingsDeposits >= 0
+        && data.totalSavingsWithdrawals is number && data.totalSavingsWithdrawals >= 0
+        && data.currentSavingsBalance is number
+        && data.extraData is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLoan(data, loanId) {
+      return data.keys().hasAll([
+          'id', 'memberId', 'memberNameBn', 'ownerUid', 'authorizedEmails',
+          'principalAmount', 'profitRatePercent', 'totalPayableAmount', 'totalPaidAmount', 'remainingAmount',
+          'status', 'installments', 'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'memberId', 'memberNameBn', 'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'portalUid',
+          'principalAmount', 'profitRatePercent', 'totalPayableAmount', 'totalPaidAmount', 'remainingAmount',
+          'status', 'installments', 'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == loanId && isValidId(data.id)
+        && data.memberId is string && isValidId(data.memberId)
+        && data.memberNameBn is string && data.memberNameBn.size() <= 120
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && hasOptionalPortalUid(data)
+        && data.principalAmount is number && data.principalAmount >= 0
+        && data.profitRatePercent is number && data.profitRatePercent >= 0
+        && data.totalPayableAmount is number && data.totalPayableAmount >= 0
+        && data.totalPaidAmount is number && data.totalPaidAmount >= 0
+        && data.remainingAmount is number && data.remainingAmount >= 0
+        && data.status in ['PENDING', 'APPROVED', 'DISBURSED', 'ACTIVE', 'COMPLETED', 'OVERDUE', 'REJECTED', 'CLOSED']
+        && data.installments is list && data.installments.size() <= 240
+        && (data.installments.size() == 0 || data.installments[0] is map)
+        && data.extraData is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemberReceipt(data, receiptId) {
+      return data.keys().hasAll([
+          'id', 'receiptNumber', 'memberId', 'memberNameBn', 'ownerUid', 'authorizedEmails',
+          'category', 'amount', 'paymentMethod', 'date', 'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'receiptNumber', 'memberId', 'memberNameBn', 'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'portalUid',
+          'category', 'amount', 'paymentMethod', 'date', 'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == receiptId && isValidId(data.id)
+        && data.receiptNumber is string && data.receiptNumber.size() <= 64
+        && data.memberId is string && isValidId(data.memberId)
+        && data.memberNameBn is string && data.memberNameBn.size() <= 120
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && hasOptionalPortalUid(data)
+        && data.category is string && data.category.size() <= 50
+        && data.amount is number && data.amount >= 0
+        && data.paymentMethod is string && data.paymentMethod.size() <= 30
+        && data.date is string && data.date.size() <= 40
+        && data.extraData is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemberRequest(data, requestId) {
+      return data.keys().hasAll([
+          'id', 'requestKind', 'memberId', 'ownerUid', 'authorizedEmails',
+          'status', 'amount', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'requestKind', 'memberId', 'ownerUid', 'authorizedEmails', 'portalUid', 'submittedByPartnerId',
+          'status', 'amount', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == requestId && isValidId(data.id)
+        && data.requestKind in ['PAYMENT', 'PROFILE', 'LOAN', 'ADMISSION']
+        && data.memberId is string && isValidId(data.memberId)
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPortalUid(data)
+        && hasOptionalSubmittedByPartnerId(data)
+        && data.status in ['PENDING', 'APPROVED', 'REJECTED']
+        && data.amount is number && data.amount >= 0
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPartner(data, partnerId) {
+      return data.keys().hasAll([
+          'id', 'partnerName', 'mobileNumber', 'status', 'ownerUid', 'authorizedEmails', 'linkedGoogleEmail',
+          'totalInvested', 'totalWithdrawn', 'currentBalance', 'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'partnerName', 'mobileNumber', 'status', 'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'linkedGoogleEmail', 'portalUid',
+          'totalInvested', 'totalWithdrawn', 'currentBalance', 'extraData', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == partnerId && isValidId(data.id)
+        && data.partnerName is string && data.partnerName.size() <= 120
+        && data.mobileNumber is string && data.mobileNumber.size() <= 30
+        && data.status in ['ACTIVE', 'INACTIVE', 'SUSPENDED', 'ARCHIVED']
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && hasOptionalPortalUid(data)
+        && data.linkedGoogleEmail is string && data.linkedGoogleEmail.size() <= 200
+        && data.totalInvested is number && data.totalInvested >= 0
+        && data.totalWithdrawn is number && data.totalWithdrawn >= 0
+        && data.currentBalance is number
+        && data.extraData is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isPartnerSharedRecordKind(kind) {
+      return kind in [
+        'INVESTMENT', 'WITHDRAWAL', 'DISTRIBUTION', 'PROFIT_ALLOCATION',
+        'PROFIT_PAYMENT', 'MONTHLY_CONTRIBUTION', 'SHARE_SNAPSHOT', 'APPLICATION'
+      ];
+    }
+
+    function isValidPartnerRecord(data, recordId) {
+      return data.keys().hasAll([
+          'id', 'recordKind', 'partnerId', 'ownerUid', 'authorizedEmails',
+          'amount', 'status', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'recordKind', 'partnerId', 'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'portalUid', 'submittedByPartnerId',
+          'amount', 'status', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == recordId && isValidId(data.id)
+        && data.recordKind in [
+          'INVESTMENT', 'WITHDRAWAL', 'DISTRIBUTION', 'PARTNER_REQUEST',
+          'PROFIT_ALLOCATION', 'PROFIT_PAYMENT', 'PROFILE_REQUEST', 'SUPPORT_TICKET',
+          'SOCIETY_NOTICE', 'APPLICATION', 'CERTIFICATE', 'CERT_AUDIT',
+          'LIFECYCLE_REQUEST', 'MONTHLY_CONTRIBUTION', 'SHARE_SNAPSHOT'
+        ]
+        && data.partnerId is string && data.partnerId.size() <= 64
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && (!('partnerScope' in data) || isPartnerSharedRecordKind(data.recordKind))
+        && (!('partnerEmails' in data) || isPartnerSharedRecordKind(data.recordKind))
+        && hasOptionalPortalUid(data)
+        && hasOptionalSubmittedByPartnerId(data)
+        && data.amount is number && data.amount >= 0
+        && data.status is string && data.status.size() <= 40
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalDirectory(data, lookupKey) {
+      return data.keys().hasAll([
+          'lookupKey', 'authEmail', 'role', 'targetId', 'portalUid', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'lookupKey', 'authEmail', 'role', 'targetId', 'portalUid', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.lookupKey is string && data.lookupKey == lookupKey && isValidId(data.lookupKey)
+        && data.authEmail is string && data.authEmail.size() >= 5 && data.authEmail.size() <= 200
+        && data.role in ['MEMBER', 'PARTNER']
+        && data.targetId is string && isValidId(data.targetId)
+        && data.portalUid is string && data.portalUid.size() >= 1 && data.portalUid.size() <= 128
+        && data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBusinessProject(data, businessId) {
+      return data.keys().hasAll([
+          'id', 'name', 'status', 'ownerUid', 'authorizedEmails',
+          'capitalInvested', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'name', 'status', 'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails',
+          'capitalInvested', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == businessId && isValidId(data.id)
+        && data.name is string && data.name.size() <= 150
+        && data.status is string && data.status.size() <= 40
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && data.capitalInvested is number && data.capitalInvested >= 0
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTransactionJournal(data, trxId) {
+      return data.keys().hasAll([
+          'id', 'date', 'timestamp', 'referenceType', 'referenceId', 'referenceName',
+          'transactionType', 'amount', 'paymentMethod', 'debitAccount', 'creditAccount',
+          'approvalStatus', 'approvedBy', 'postedBy', 'receiptNumber', 'auditTrail',
+          'ownerUid', 'authorizedEmails', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'date', 'timestamp', 'referenceType', 'referenceId', 'referenceName',
+          'transactionType', 'amount', 'paymentMethod', 'debitAccount', 'creditAccount',
+          'approvalStatus', 'approvedBy', 'postedBy', 'receiptNumber', 'auditTrail',
+          'ownerUid', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == trxId && isValidId(data.id)
+        && data.date is string && data.date.size() <= 40
+        && data.timestamp is string && data.timestamp.size() <= 40
+        && data.referenceType in ['MEMBER', 'PARTNER', 'LOAN', 'SAVINGS', 'DPS', 'INSURANCE', 'ADMISSION', 'EXPENSE', 'BUSINESS']
+        && data.referenceId is string && data.referenceId.size() <= 80
+        && data.referenceName is string && data.referenceName.size() <= 150
+        && data.transactionType is string && data.transactionType.size() <= 250
+        && data.amount is number && data.amount >= 0
+        && data.paymentMethod in ['CASH', 'BANK', 'BKASH', 'NAGAD', 'ROCKET']
+        && data.debitAccount is string && data.debitAccount.size() <= 100
+        && data.creditAccount is string && data.creditAccount.size() <= 100
+        && data.approvalStatus in ['PENDING', 'APPROVED', 'POSTED', 'REJECTED', 'CANCELLED']
+        && data.approvedBy is string && data.approvedBy.size() <= 120
+        && data.postedBy is string && data.postedBy.size() <= 120
+        && data.receiptNumber is string && data.receiptNumber.size() <= 64
+        && data.auditTrail is string && data.auditTrail.size() <= 400
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && hasOptionalPartnerScope(data)
+        && hasOptionalPartnerEmails(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApprovalItem(data, appId) {
+      return data.keys().hasAll([
+          'id', 'type', 'applicantName', 'applicantId', 'amount', 'requestDate',
+          'status', 'details', 'submittedBy', 'ownerUid', 'authorizedEmails', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'type', 'applicantName', 'applicantId', 'amount', 'requestDate',
+          'status', 'details', 'submittedBy', 'ownerUid', 'authorizedEmails', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == appId && isValidId(data.id)
+        && data.type is string && data.type.size() <= 64
+        && data.applicantName is string && data.applicantName.size() <= 150
+        && data.applicantId is string && data.applicantId.size() <= 80
+        && data.amount is number && data.amount >= 0
+        && data.requestDate is string && data.requestDate.size() <= 40
+        && data.status in ['PENDING', 'APPROVED', 'REJECTED', 'REVISION_NEEDED']
+        && data.details is string && data.details.size() <= 500
+        && data.submittedBy is string && data.submittedBy.size() <= 120
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNoticeRecord(data, noticeId) {
+      return data.keys().hasAll([
+          'id', 'title', 'content', 'targetAudience', 'isPublished',
+          'ownerUid', 'authorizedEmails', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'title', 'content', 'targetAudience', 'isPublished',
+          'ownerUid', 'authorizedEmails', 'payload', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == noticeId && isValidId(data.id)
+        && data.title is string && data.title.size() <= 200
+        && data.content is string && data.content.size() <= 2000
+        && data.targetAudience is string && data.targetAudience.size() <= 40
+        && data.isPublished is bool
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && hasValidAuthorizedEmails(data)
+        && data.payload is map
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPortalUsage(data, usageId) {
+      return data.keys().hasAll([
+          'uid', 'role', 'actorId', 'dateKey',
+          'activeSeconds', 'visits', 'syncCount', 'lastSyncMs',
+          'lastResetStamp', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'role', 'actorId', 'dateKey',
+          'activeSeconds', 'visits', 'syncCount', 'lastSyncMs',
+          'lastResetStamp', 'ownerUid', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == usageId && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.role in ['MEMBER', 'PARTNER']
+        && data.actorId is string && isValidId(data.actorId)
+        && data.dateKey is string && data.dateKey.size() >= 8 && data.dateKey.size() <= 16
+        && data.activeSeconds is number && data.activeSeconds >= 0 && data.activeSeconds <= 86400
+        && data.visits is number && data.visits >= 0 && data.visits <= 1000
+        && data.syncCount is number && data.syncCount >= 0 && data.syncCount <= 1000
+        && data.lastSyncMs is number && data.lastSyncMs >= 0
+        && data.lastResetStamp is string && data.lastResetStamp.size() <= 40
+        && data.ownerUid is string && data.ownerUid.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPublicPortalConfig(data, configId) {
+      return data.keys().hasAll([
+          'id', 'englishName', 'banglaName', 'taglineBn', 'taglineEn',
+          'logoUrl', 'youtubeUrl', 'facebookUrl', 'imoUrl', 'membershipFee',
+          'formConfig', 'loanCalcConfig', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'englishName', 'banglaName', 'taglineBn', 'taglineEn',
+          'logoUrl', 'youtubeUrl', 'facebookUrl', 'imoUrl', 'membershipFee',
+          'formConfig', 'loanCalcConfig', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == configId && configId == 'portal'
+        && data.englishName is string && data.englishName.size() <= 120
+        && data.banglaName is string && data.banglaName.size() <= 120
+        && data.taglineBn is string && data.taglineBn.size() <= 200
+        && data.taglineEn is string && data.taglineEn.size() <= 200
+        && data.logoUrl is string && data.logoUrl.size() <= 400000
+        && data.youtubeUrl is string && data.youtubeUrl.size() <= 300
+        && data.facebookUrl is string && data.facebookUrl.size() <= 300
+        && data.imoUrl is string && data.imoUrl.size() <= 300
+        && data.membershipFee is number && data.membershipFee >= 0 && data.membershipFee <= 1000000
+        && data.formConfig is map
+        && data.loanCalcConfig is map
+        && data.updatedBy is string && data.updatedBy.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMembershipApplication(data, appId) {
+      return data.keys().hasAll([
+          'id', 'status', 'applicantNameBn', 'applicantNameEn', 'mobileNumber', 'nidNumber',
+          'personal', 'address', 'nominee', 'documents', 'declaration',
+          'reviewNote', 'reviewedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'status', 'applicantNameBn', 'applicantNameEn', 'mobileNumber', 'nidNumber',
+          'personal', 'address', 'nominee', 'documents', 'declaration',
+          'reviewNote', 'reviewedBy', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == appId && appId.matches('^BBL-APP-[0-9]{8}-[A-Z0-9]{6}$')
+        && data.status in ['PENDING', 'APPROVED', 'REJECTED']
+        && data.applicantNameBn is string && data.applicantNameBn.size() >= 1 && data.applicantNameBn.size() <= 120
+        && data.applicantNameEn is string && data.applicantNameEn.size() <= 120
+        && data.mobileNumber is string && data.mobileNumber.size() >= 8 && data.mobileNumber.size() <= 30
+        && data.nidNumber is string && data.nidNumber.size() <= 40
+        && data.personal is map
+        && data.address is map
+        && data.nominee is map
+        && data.documents is map
+        && data.declaration is map
+        && data.declaration.rulesAgreed == true
+        && data.declaration.accuracyDeclared == true
+        && data.reviewNote is string && data.reviewNote.size() <= 500
+        && data.reviewedBy is string && data.reviewedBy.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // =========================================================================
+    // 5. Collection Match Blocks
+    // =========================================================================
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isBootstrappedAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(adminUid)
+        && isBootstrappedAdmin()
+        && isValidAdminUser(incoming(), adminUid)
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(adminUid)
+        && isBootstrappedAdmin()
+        && isValidAdminUser(incoming(), adminUid)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().uid == existing().uid
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'displayName', 'role', 'addedBy', 'updatedAt']);
+      allow delete: if isValidId(adminUid) && isBootstrappedAdmin();
+    }
+
+    match /admin_requests/{requestUid} {
+      allow get: if isValidId(requestUid) && (isBootstrappedAdmin() || (isVerifiedUser() && request.auth.uid == requestUid));
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(requestUid)
+        && isVerifiedUser()
+        && request.auth.uid == requestUid
+        && isValidAdminRequest(incoming(), requestUid)
+        && incoming().email.lower() == request.auth.token.email.lower()
+        && incoming().status == 'PENDING'
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(requestUid)
+        && isBootstrappedAdmin()
+        && isValidAdminRequest(incoming(), requestUid)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'note', 'updatedAt']);
+      allow delete: if isValidId(requestUid) && (isBootstrappedAdmin() || (isVerifiedUser() && request.auth.uid == requestUid));
+    }
+
+    match /somiti_settings/{settingId} {
+      allow get: if isValidId(settingId) && (
+        isAdmin()
+        || (isSignedIn() && settingId == 'branding')
+        || (isSignedIn() && settingId == 'somiti_constitution')
+        || (isSignedIn() && settingId == 'portal_usage_policy')
+        || (isSignedIn() && settingId == 'receipt_serial_guard')
+        || (isSignedIn() && settingId == 'system_migrations')
+        || (resource != null && (
+          canReadRow(existing())
+          || (canPartnerReadRow(existing()) && settingId in [
+            'partner_financial_settings',
+            'formula_config',
+            'partner_custom_designations',
+            'partner_fin_custom_designations',
+            'partner_cert_global_settings',
+            'partner_receipts_ledger',
+            'partner_agreement_template',
+            'financial_state',
+            'business_ledger',
+            'somiti_manual_profit'
+          ])
+        ))
+      );
+      allow list: if isAdmin() || canReadRow(existing());
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidSomitiSettings(incoming(), settingId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(settingId)
+        && isAdmin()
+        && isValidSomitiSettings(incoming(), settingId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['authorizedEmails', 'partnerScope', 'partnerEmails', 'payload', 'updatedBy', 'updatedAt']);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /members/{memberId} {
+      allow get: if isValidId(memberId) && (isAdmin() || (resource != null && (canReadRow(existing()) || canPartnerReadRow(existing()))));
+      allow list: if isAdmin() || canReadRow(existing()) || canPartnerReadRow(existing());
+      allow create: if isValidId(memberId)
+        && isAdmin()
+        && isValidMember(incoming(), memberId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(memberId)
+        && isAdmin()
+        && isValidMember(incoming(), memberId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'fullNameBn', 'fullNameEn', 'mobileNumber', 'nidNumber', 'address', 'status',
+          'authorizedEmails', 'partnerScope', 'partnerEmails', 'linkedGoogleEmail', 'portalUid',
+          'admissionFeeRequired', 'admissionFeePaid', 'admissionFeeStatus',
+          'insuranceFeeRequired', 'insuranceFeePaid', 'insuranceStatus',
+          'initialSavingsRequired', 'initialSavingsPaid', 'initialSavingsStatus',
+          'currentLoanOutstanding', 'totalLoanDisbursedAmount', 'totalLoanPrincipalPaid', 'totalLoanProfitPaid',
+          'totalSavingsDeposits', 'totalSavingsWithdrawals', 'currentSavingsBalance',
+          'extraData', 'updatedAt'
+        ]);
+      allow delete: if isValidId(memberId) && isAdmin();
+    }
+
+    match /loans/{loanId} {
+      allow get: if isValidId(loanId) && (isAdmin() || (resource != null && (canReadRow(existing()) || canPartnerReadRow(existing()))));
+      allow list: if isAdmin() || canReadRow(existing()) || canPartnerReadRow(existing());
+      allow create: if isValidId(loanId)
+        && isAdmin()
+        && isValidLoan(incoming(), loanId)
+        && incoming().ownerUid == request.auth.uid
+        && exists(/databases/$(database)/documents/members/$(incoming().memberId))
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(loanId)
+        && isAdmin()
+        && isValidLoan(incoming(), loanId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().memberId == existing().memberId
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'memberNameBn', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'portalUid', 'principalAmount', 'profitRatePercent',
+          'totalPayableAmount', 'totalPaidAmount', 'remainingAmount', 'status',
+          'installments', 'extraData', 'updatedAt'
+        ]);
+      allow delete: if isValidId(loanId) && isAdmin();
+    }
+
+    match /member_receipts/{receiptId} {
+      allow get: if isValidId(receiptId) && (isAdmin() || (resource != null && (canReadRow(existing()) || canPartnerReadRow(existing()))));
+      allow list: if isAdmin() || canReadRow(existing()) || canPartnerReadRow(existing());
+      allow create: if isValidId(receiptId)
+        && isAdmin()
+        && isValidMemberReceipt(incoming(), receiptId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(receiptId)
+        && isAdmin()
+        && isValidMemberReceipt(incoming(), receiptId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'receiptNumber', 'memberNameBn', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'portalUid', 'category',
+          'amount', 'paymentMethod', 'date', 'extraData', 'updatedAt'
+        ]);
+      allow delete: if isValidId(receiptId) && isAdmin();
+    }
+
+    match /member_requests/{requestId} {
+      allow get: if isValidId(requestId) && (isAdmin() || (resource != null && canReadRow(existing())));
+      allow list: if isAdmin() || canReadRow(existing());
+      allow create: if isValidId(requestId)
+        && isSignedIn()
+        && isValidMemberRequest(incoming(), requestId)
+        && hasValidCreateTimestamps(incoming())
+        && (
+          (isAdmin() && incoming().ownerUid == request.auth.uid)
+          || (
+            incoming().ownerUid == request.auth.uid
+            && incoming().status == 'PENDING'
+            && (
+              (
+                'submittedByPartnerId' in incoming()
+                && isActingAsActivePartner(incoming().submittedByPartnerId)
+                && (isVerifiedUser() || isPortalUidMatch(incoming()))
+                && (
+                  incoming().requestKind == 'ADMISSION'
+                  || (
+                    incoming().requestKind in ['PAYMENT', 'LOAN', 'PROFILE']
+                    && exists(/databases/$(database)/documents/members/$(incoming().memberId))
+                  )
+                )
+              )
+              || (
+                !('submittedByPartnerId' in incoming())
+                && incoming().requestKind in ['PAYMENT', 'PROFILE', 'LOAN']
+                && (
+                  isVerifiedUser()
+                  || (
+                    isPortalUidMatch(incoming())
+                    && exists(/databases/$(database)/documents/members/$(incoming().memberId))
+                    && get(/databases/$(database)/documents/members/$(incoming().memberId)).data.portalUid == request.auth.uid
+                  )
+                )
+              )
+            )
+          )
+        );
+      allow update: if isValidId(requestId)
+        && isAdmin()
+        && isValidMemberRequest(incoming(), requestId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorizedEmails', 'portalUid', 'status', 'amount', 'payload', 'updatedAt'
+        ]);
+      allow delete: if isValidId(requestId) && isAdmin();
+    }
+
+    match /partners/{partnerId} {
+      allow get: if isValidId(partnerId) && (isAdmin() || (resource != null && (canReadRow(existing()) || canPartnerReadRow(existing()))));
+      allow list: if isAdmin() || canReadRow(existing()) || canPartnerReadRow(existing());
+      allow create: if isValidId(partnerId)
+        && isAdmin()
+        && isValidPartner(incoming(), partnerId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(partnerId)
+        && isValidPartner(incoming(), partnerId)
+        && hasValidUpdateTimestamps(incoming())
+        && (
+          (
+            isAdmin()
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'partnerName', 'mobileNumber', 'status', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'linkedGoogleEmail', 'portalUid',
+              'totalInvested', 'totalWithdrawn', 'currentBalance', 'extraData', 'updatedAt'
+            ])
+          )
+          || (
+            isActingAsActivePartner(partnerId)
+            && incoming().diff(existing()).affectedKeys().hasOnly(['extraData', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(partnerId) && isAdmin();
+    }
+
+    match /partner_records/{recordId} {
+      allow get: if isValidId(recordId) && (isAdmin() || (resource != null && (canReadRow(existing()) || canPartnerReadRow(existing()))));
+      allow list: if isAdmin() || canReadRow(existing()) || canPartnerReadRow(existing());
+      allow create: if isValidId(recordId)
+        && isSignedIn()
+        && isValidPartnerRecord(incoming(), recordId)
+        && hasValidCreateTimestamps(incoming())
+        && (
+          (isAdmin() && incoming().ownerUid == request.auth.uid)
+          || (
+            incoming().ownerUid == request.auth.uid
+            && !('partnerScope' in incoming())
+            && !('partnerEmails' in incoming())
+            && (
+              (
+                'submittedByPartnerId' in incoming()
+                && isActingAsActivePartner(incoming().submittedByPartnerId)
+                && (isVerifiedUser() || isPortalUidMatch(incoming()))
+                && (
+                  (
+                    incoming().recordKind == 'APPLICATION'
+                    && incoming().status in ['PENDING', 'RESUBMITTED']
+                  )
+                  || (
+                    incoming().recordKind in ['PARTNER_REQUEST', 'PROFILE_REQUEST', 'SUPPORT_TICKET', 'WITHDRAWAL']
+                    && incoming().status in ['PENDING', 'OPEN']
+                    && isValidId(incoming().partnerId)
+                    && exists(/databases/$(database)/documents/partners/$(incoming().partnerId))
+                  )
+                )
+              )
+              || (
+                !('submittedByPartnerId' in incoming())
+                && incoming().recordKind in ['PARTNER_REQUEST', 'PROFILE_REQUEST', 'SUPPORT_TICKET', 'WITHDRAWAL']
+                && incoming().status in ['PENDING', 'OPEN']
+                && (
+                  isVerifiedUser()
+                  || (
+                    isValidId(incoming().partnerId)
+                    && isPortalUidMatch(incoming())
+                    && exists(/databases/$(database)/documents/partners/$(incoming().partnerId))
+                    && get(/databases/$(database)/documents/partners/$(incoming().partnerId)).data.portalUid == request.auth.uid
+                  )
+                )
+              )
+            )
+          )
+        );
+      allow update: if isValidId(recordId)
+        && isAdmin()
+        && isValidPartnerRecord(incoming(), recordId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorizedEmails', 'partnerScope', 'partnerEmails', 'portalUid', 'amount', 'status', 'payload', 'updatedAt'
+        ]);
+      allow delete: if isValidId(recordId) && isAdmin();
+    }
+
+    match /businesses/{businessId} {
+      allow get: if isValidId(businessId) && (isAdmin() || (resource != null && (canReadRow(existing()) || canPartnerReadRow(existing()))));
+      allow list: if isAdmin() || canReadRow(existing()) || canPartnerReadRow(existing());
+      allow create: if isValidId(businessId)
+        && isAdmin()
+        && isValidBusinessProject(incoming(), businessId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(businessId)
+        && isAdmin()
+        && isValidBusinessProject(incoming(), businessId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'status', 'authorizedEmails', 'partnerScope', 'partnerEmails', 'capitalInvested', 'payload', 'updatedAt'
+        ]);
+      allow delete: if isValidId(businessId) && isAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && (isAdmin() || (resource != null && (canReadRow(existing()) || canPartnerReadRow(existing()))));
+      allow list: if isAdmin() || canReadRow(existing()) || canPartnerReadRow(existing());
+      allow create: if isValidId(transactionId)
+        && isAdmin()
+        && isValidTransactionJournal(incoming(), transactionId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(transactionId)
+        && isAdmin()
+        && isValidTransactionJournal(incoming(), transactionId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'date', 'timestamp', 'referenceName', 'transactionType', 'amount', 'paymentMethod',
+          'debitAccount', 'creditAccount', 'receiptNumber',
+          'authorizedEmails', 'partnerScope', 'partnerEmails', 'approvalStatus', 'approvedBy', 'postedBy', 'auditTrail', 'updatedAt'
+        ]);
+      allow delete: if isValidId(transactionId) && isAdmin();
+    }
+
+    match /approvals/{approvalId} {
+      allow get: if isValidId(approvalId) && (isAdmin() || (resource != null && canReadRow(existing())));
+      allow list: if isAdmin() || canReadRow(existing());
+      allow create: if isValidId(approvalId)
+        && isAdmin()
+        && isValidApprovalItem(incoming(), approvalId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(approvalId)
+        && isAdmin()
+        && isValidApprovalItem(incoming(), approvalId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorizedEmails', 'status', 'details', 'updatedAt'
+        ]);
+      allow delete: if isValidId(approvalId) && isAdmin();
+    }
+
+    match /notices/{noticeId} {
+      allow get: if isValidId(noticeId) && (isAdmin() || (resource != null && (canReadRow(existing()) || (isSignedIn() && existing().isPublished == true))));
+      allow list: if isAdmin() || canReadRow(existing()) || (isSignedIn() && existing().isPublished == true);
+      allow create: if isValidId(noticeId)
+        && isAdmin()
+        && isValidNoticeRecord(incoming(), noticeId)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(noticeId)
+        && isAdmin()
+        && isValidNoticeRecord(incoming(), noticeId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'content', 'targetAudience', 'isPublished', 'authorizedEmails', 'payload', 'updatedAt'
+        ]);
+      allow delete: if isValidId(noticeId) && isAdmin();
+    }
+
+    match /portal_directory/{lookupKey} {
+      allow get: if isValidId(lookupKey);
+      allow list: if false;
+      allow create: if isValidId(lookupKey)
+        && isAdmin()
+        && isValidPortalDirectory(incoming(), lookupKey)
+        && incoming().ownerUid == request.auth.uid
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(lookupKey)
+        && isAdmin()
+        && isValidPortalDirectory(incoming(), lookupKey)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authEmail', 'role', 'targetId', 'portalUid', 'updatedAt'
+        ]);
+      allow delete: if isValidId(lookupKey) && isAdmin();
+    }
+
+    match /portal_usage/{usageId} {
+      allow get: if isValidId(usageId) && (isAdmin() || (isSignedIn() && request.auth.uid == usageId));
+      allow list: if isAdmin() || (isSignedIn() && request.auth.uid == existing().uid);
+      allow create: if isValidId(usageId)
+        && isSignedIn()
+        && isValidPortalUsage(incoming(), usageId)
+        && hasValidCreateTimestamps(incoming())
+        && (isAdmin() || (request.auth.uid == usageId && incoming().ownerUid == request.auth.uid));
+      allow update: if isValidId(usageId)
+        && isValidPortalUsage(incoming(), usageId)
+        && hasValidUpdateTimestamps(incoming())
+        && incoming().uid == existing().uid
+        && incoming().role == existing().role
+        && incoming().actorId == existing().actorId
+        && (isAdmin() || (isSignedIn() && request.auth.uid == usageId && incoming().ownerUid == existing().ownerUid))
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'dateKey', 'activeSeconds', 'visits', 'syncCount', 'lastSyncMs', 'lastResetStamp', 'updatedAt'
+        ]);
+      allow delete: if isValidId(usageId) && isAdmin();
+    }
+
+    // Zero-PII public login/portal config (readable by public login screen, writable strictly by Admin)
+    match /public_config/{configId} {
+      allow get: if isValidId(configId) && configId == 'portal';
+      allow list: if false;
+      allow create: if isValidId(configId)
+        && configId == 'portal'
+        && isAdmin()
+        && isValidPublicPortalConfig(incoming(), configId)
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(configId)
+        && configId == 'portal'
+        && isAdmin()
+        && isValidPublicPortalConfig(incoming(), configId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'englishName', 'banglaName', 'taglineBn', 'taglineEn',
+          'logoUrl', 'youtubeUrl', 'facebookUrl', 'imoUrl',
+          'membershipFee', 'formConfig', 'loanCalcConfig', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(configId) && isAdmin();
+    }
+
+    // Public membership applications (strict write-only create for applicants, NEVER readable publicly)
+    match /membership_applications/{appId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(appId)
+        && isValidMembershipApplication(incoming(), appId)
+        && incoming().status == 'PENDING'
+        && incoming().reviewNote == ''
+        && incoming().reviewedBy == ''
+        && hasValidCreateTimestamps(incoming());
+      allow update: if isValidId(appId)
+        && isAdmin()
+        && isValidMembershipApplication(incoming(), appId)
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'reviewNote', 'reviewedBy', 'updatedAt'
+        ]);
+      allow delete: if isValidId(appId) && isAdmin();
+    }
+  }
+}

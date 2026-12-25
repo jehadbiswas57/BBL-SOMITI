@@ -1,0 +1,40 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Default deny everything
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isVerifiedAdmin() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email.lower() == 'jehadbiswas57@gmail.com'
+        );
+    }
+
+    function isValidImageUpload() {
+      return request.resource != null
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('^image/(jpeg|jpg|png|webp)$');
+    }
+
+    // Public branding logo: anyone can read the logo, only verified admin can upload/replace
+    match /branding/{fileName} {
+      allow read: if true;
+      allow write: if isVerifiedAdmin() && isValidImageUpload();
+    }
+
+    // Sensitive membership application documents (Applicant Photo, NID Front/Back, Nominee Photo/NID)
+    // NEVER readable publicly — strictly write-only create for applicants, read/delete strictly for verified admin.
+    match /membership_applications/{appId}/{fileName} {
+      allow read, delete: if isVerifiedAdmin();
+      allow create: if appId.matches('^BBL-APP-[0-9]{8}-[A-Z0-9]{6}$')
+        && fileName.matches('^[a-zA-Z0-9_\\-]+\\.(jpg|jpeg|png|webp)$')
+        && isValidImageUpload();
+      allow update: if false;
+    }
+  }
+}

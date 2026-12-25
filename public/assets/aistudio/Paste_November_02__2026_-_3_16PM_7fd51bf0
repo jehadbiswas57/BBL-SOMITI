@@ -1,0 +1,1204 @@
+# BBL SOMITI — A TO Z COMPLETE WEBSITE & DIGITAL MANAGEMENT SYSTEM MASTER PLAN
+
+## 1. তোমার দায়িত্ব
+
+তুমি একজন Senior Software Architect, Full-Stack Developer, UI/UX Designer, Database Engineer, Financial Accounting System Developer এবং Cybersecurity Specialist হিসেবে কাজ করবে।
+
+আমার জন্য **BBL SOMITI** নামে একটি পূর্ণাঙ্গ, নিরাপদ, আধুনিক, পেশাদার এবং মোবাইল-ফ্রেন্ডলি সমবায় সমিতি ম্যানেজমেন্ট ওয়েবসাইট তৈরি করবে।
+
+শুধু ডিজাইন, নমুনা স্ক্রিন, ডেমো বা অসম্পূর্ণ কোড দেওয়া যাবে না। প্রকৃত ডেটাবেস, লগইন, অনুমতি, ফর্ম, হিসাব, রিপোর্ট এবং প্রয়োজনীয় ব্যাকএন্ডসহ কার্যকর সফটওয়্যার তৈরি করতে হবে।
+
+কোনো ফিচার কাজ না করলে সেটিকে কাজ করছে বলে দেখানো যাবে না। নমুনা ডেটাকে প্রকৃত আর্থিক হিসাব হিসেবে ব্যবহার করা যাবে না।
+
+**সবচেয়ে গুরুত্বপূর্ণ নিয়ম:** বিদ্যমান প্রকল্প থাকলে প্রথমে তার কোড, ডেটাবেস, শিট, Drive ফাইল, লগইন ও কার্যকর ফিচার পরীক্ষা করবে। আমার অনুমতি ছাড়া কোনো পুরোনো তথ্য মুছে ফেলবে না, পুরোনো কাজ নষ্ট করবে না এবং বিদ্যমান সিস্টেমের পরিবর্তে হঠাৎ সম্পূর্ণ নতুন সিস্টেম বসাবে না।
+
+## 2. প্রতিষ্ঠানের পরিচয় ও ব্র্যান্ডিং
+
+- English name: BBL SOMITI
+- বাংলা নাম: বহুমুখী সমবায় সমিতি
+- প্রতিষ্ঠার তারিখ: 01 June 2026
+- মূল স্লোগান: সততা, সেবা, একতা, প্রগতি
+- স্লোগান, বাংলা নাম ও ইংরেজি নাম Settings থেকে পরিবর্তনযোগ্য হবে।
+- কোনো ব্যক্তির নামকে প্রতিষ্ঠানের মালিকানা বা ব্র্যান্ডিং হিসেবে দেখানো যাবে না।
+- ওয়েবসাইটে সমিতির নাম, লোগো, পরিচিতি, নিয়মাবলি, সেবাসমূহ ও যোগাযোগের তথ্য থাকবে।
+- শারীরিক ঠিকানা ডিফল্টভাবে গোপন থাকবে। Admin চাইলে Settings থেকে প্রকাশ করতে পারবে।
+- ওয়েবসাইট বাংলা-প্রথম হবে। প্রয়োজন অনুযায়ী বাংলা ও ইংরেজি ভাষা পরিবর্তন করা যাবে।
+- বাংলাদেশের টাকা BDT/৳ ব্যবহার করতে হবে।
+- তারিখ ও আর্থিক পরিমাণ স্পষ্টভাবে প্রদর্শন করতে হবে।
+- এটি বাংলাদেশের ব্যবহারকারীদের উপযোগী একটি সমিতি ম্যানেজমেন্ট সিস্টেম হবে। আইনগত অনুমোদন ছাড়া প্রতিষ্ঠানকে ব্যাংক বা লাইসেন্সপ্রাপ্ত আর্থিক প্রতিষ্ঠান হিসেবে দাবি করা যাবে না।
+
+## 3. ওয়েবসাইটের রঙ ও ডিজাইন
+
+শুধু তিনটি মূল ব্র্যান্ড কালার ব্যবহার করবে:
+
+- Primary Blue: #1565C0
+- Green: #16834A
+- White: #FFFFFF
+
+সহায়ক লেখা ও বর্ডারের জন্য নিরপেক্ষ ধূসর ব্যবহার করা যাবে। লাল রঙকে ব্র্যান্ড কালার হিসেবে ব্যবহার করবে না; ভুল বা বিপদের বার্তা বোঝাতে প্রয়োজন হলে সীমিত সতর্কতামূলক রং ব্যবহার করা যেতে পারে।
+
+ডিজাইন হবে:
+- আধুনিক ব্যাংকিং সফটওয়্যারের মতো।
+- পরিষ্কার, মার্জিত ও পেশাদার।
+- মোবাইল, ট্যাবলেট, ল্যাপটপ ও ডেস্কটপে Responsive।
+- বড় ও পরিষ্কার বাংলা ফন্ট।
+- সুন্দর Sidebar, Topbar, Breadcrumb, Search, Notification ও Profile Menu।
+- Dashboard Cards, Charts, Data Tables, Filter, Pagination ও Export।
+- Dark mode ঐচ্ছিক।
+- Loading, Empty State, Error Message ও Success Message থাকবে।
+- সব বোতাম, মেনু ও লিংক প্রকৃত কাজ করবে।
+- অপ্রয়োজনীয় অ্যানিমেশন, অতিরিক্ত রঙ ও ভারী ডিজাইন পরিহার করতে হবে।
+
+## 4. প্রযুক্তিগত কাঠামো
+
+প্রথমে বিদ্যমান প্রকল্প পরীক্ষা করবে। বর্তমানে Google Apps Script Web App, Google Sheets ও Google Drive ব্যবহার করা হলে সেটি অক্ষত রেখে উন্নয়ন করার সর্বনিম্ন-ঝুঁকির পরিকল্পনা দেবে।
+
+প্রাথমিক কাঠামো:
+- Frontend: Responsive HTML, CSS ও JavaScript অথবা উপযুক্ত আধুনিক ফ্রেমওয়ার্ক।
+- Backend: Google Apps Script অথবা প্রকল্পের জন্য উপযুক্ত নিরাপদ সার্ভার।
+- Database: Google Sheets-ভিত্তিক বর্তমান সিস্টেম অথবা প্রয়োজন অনুসারে উপযুক্ত ডেটাবেস।
+- File Storage: Google Drive অথবা নিরাপদ ফাইল স্টোরেজ।
+- Custom Domain: www.bblsomiti.com
+- HTTPS বাধ্যতামূলক।
+- Production এবং Testing পরিবেশ আলাদা রাখতে হবে।
+- সব Secret, Token, API Key ও Password নিরাপদে রাখতে হবে; Frontend-এ প্রকাশ করা যাবে না।
+
+প্রযুক্তি পরিবর্তন প্রয়োজন হলে আগে কারণ, খরচ, ঝুঁকি, মাইগ্রেশন ও Backup Plan জানাবে। বর্তমান কার্যকর সিস্টেম নষ্ট করে নতুন প্রযুক্তি বসাবে না।
+
+## 5. Public Website
+
+লগইন ছাড়াই দর্শনার্থীরা নিচের পেজগুলো দেখতে পারবে:
+
+1. Home
+2. About BBL SOMITI
+3. প্রতিষ্ঠানের উদ্দেশ্য ও ভবিষ্যৎ পরিকল্পনা
+4. নিয়মাবলি ও নীতিমালা
+5. সদস্য হওয়ার নিয়ম
+6. পার্টনার/বিনিয়োগকারী হওয়ার নিয়ম
+7. লোনের নিয়ম ও শর্ত
+8. সঞ্চয় ও DPS সেবা
+9. Loan Calculator
+10. Notice Board
+11. Business & Development Updates
+12. Contact Us
+13. Frequently Asked Questions
+14. Privacy Policy
+15. Terms & Conditions
+16. Login
+17. Create Account
+18. Password Recovery
+
+সব পেজের লেখা Admin Dashboard থেকে সম্পাদনা করা যাবে। অনুমোদন ছাড়া ব্যক্তিগত সদস্যের তথ্য, লোনের তথ্য বা অভ্যন্তরীণ আর্থিক তথ্য প্রকাশ করা যাবে না।
+
+### Public Home Page
+
+উপরের Header-এ থাকবে:
+- BBL SOMITI লোগো ও নাম
+- বাংলা নাম
+- Home, About, Services, Rules, Notice, Contact
+- বাংলা/English Toggle
+- Login
+- Create Account
+
+Hero Section-এ থাকবে:
+- প্রতিষ্ঠানের নাম
+- সংক্ষিপ্ত পরিচিতি
+- Learn More
+- Login / Create Account
+
+এরপর থাকবে:
+- সমিতির উদ্দেশ্য
+- সেবাসমূহ
+- সঞ্চয় ও উন্নয়ন পরিকল্পনা
+- ভবিষ্যৎ ব্যবসা ও সামাজিক উন্নয়ন পরিকল্পনা
+- গুরুত্বপূর্ণ নোটিশ
+- Contact Section
+- Footer
+
+Public Dashboard-এ কোনো প্রকৃত ব্যালেন্স বা ব্যক্তিগত তথ্য প্রকাশ করা যাবে না। প্রকাশযোগ্য পরিসংখ্যান চাইলে Admin অনুমোদন ও Privacy Settings অনুযায়ী দেখাবে।
+
+## 6. Registration এবং Login System
+
+ব্যবহারকারী Account তৈরি করতে পারবে। নতুন অ্যাকাউন্ট তৈরি হলেই স্বয়ংক্রিয়ভাবে আর্থিক লেনদেনের অনুমতি পাবে না।
+
+Registration Status:
+- PENDING
+- UNDER_REVIEW
+- APPROVED
+- REJECTED
+- SUSPENDED
+
+প্রয়োজনীয় তথ্য:
+- পূর্ণ নাম
+- বাংলা নাম, যদি প্রযোজ্য হয়
+- মোবাইল নম্বর
+- ইমেইল, যদি থাকে
+- ঠিকানা
+- জন্মতারিখ, প্রয়োজন হলে
+- NID/পরিচয়পত্র, প্রয়োজন অনুযায়ী
+- Nominee তথ্য, প্রযোজ্য হলে
+- Account Type
+- প্রয়োজনীয় সম্মতি ও ঘোষণাপত্র
+
+সংবেদনশীল তথ্য প্রয়োজনের অতিরিক্ত সংগ্রহ করা যাবে না। পরিচয়পত্র ও ব্যক্তিগত নথি শুধু অনুমোদিত ব্যক্তিরা দেখতে পারবে।
+
+Admin অনুমোদন না করা পর্যন্ত Member বা Partner-এর পূর্ণ অ্যাকাউন্ট চালু হবে না।
+
+Login-এ থাকবে:
+- নিরাপদ Login
+- Logout
+- Session Expiry
+- Password Reset
+- Login Attempt Protection
+- Role-Based Access Control
+- Account Lock/Unlock
+- অনুমোদিত ক্ষেত্রে Two-Factor Authentication
+
+Password কখনো Plain Text-এ সংরক্ষণ করবে না। সম্ভব হলে নির্ভরযোগ্য Authentication Service ব্যবহার করবে।
+
+## 7. ID Number System — অত্যন্ত গুরুত্বপূর্ণ
+
+প্রতিটি ব্যক্তি, অ্যাকাউন্ট, লোন ও লেনদেনের ID আলাদা হবে। একটি ID অন্য ক্যাটাগরিতে পুনরায় ব্যবহার করা যাবে না।
+
+| ক্যাটাগরি | ID Format | উদাহরণ |
+|---|---|---|
+| Member / ঋণগ্রহীতা সদস্য | BBL-001 | BBL-001 |
+| Partner / বিনিয়োগকারী | BBL1001 | BBL1001 |
+| Staff / কর্মচারী | STF-001 | STF-001 |
+| User Account | USR-000001 | USR-000001 |
+| Registration | REG-000001 | REG-000001 |
+| Request | REQ-000001 | REQ-000001 |
+| Loan Application | LNA-000001 | LNA-000001 |
+| Loan Account | LN-000001 | LN-000001 |
+| Savings Account | SAV-000001 | SAV-000001 |
+| Transaction | TRX-000001 | TRX-000001 |
+| Receipt | RCP-000001 | RCP-000001 |
+| Ledger Entry | LDG-000001 | LDG-000001 |
+| Nominee | NOM-000001 | NOM-000001 |
+| Guarantor | GUA-000001 | GUA-000001 |
+| Business | BUS-001 | BUS-001 |
+| Document | DOC-000001 | DOC-000001 |
+| Expense | EXP-000001 | EXP-000001 |
+| Income | INC-000001 | INC-000001 |
+| Insurance Record | INS-000001 | INS-000001 |
+| Cash Register | CSH-000001 | CSH-000001 |
+
+ID তৈরির নিয়ম:
+1. ID Backend-এ তৈরি হবে; Browser থেকে পাঠানো ID বিশ্বাস করা যাবে না।
+2. একই সময়ে একাধিক রেজিস্ট্রেশন হলে Duplicate ID তৈরি হওয়া চলবে না।
+3. Atomic Lock/Transaction অথবা উপযুক্ত concurrency control ব্যবহার করতে হবে।
+4. বাতিল বা মুছে ফেলা রেকর্ডের ID কখনো অন্য কাউকে দেওয়া যাবে না।
+5. ID Prefix ও Format Settings-এ দেখানো যাবে, কিন্তু পুরোনো ID পরিবর্তন করা যাবে না।
+6. প্রদর্শনের ID এবং Database-এর Internal Unique Key আলাদা রাখা উত্তম।
+7. অনুমোদিত Member ID তৈরির সময় নিশ্চিত করতে হবে যে সংশ্লিষ্ট Member রেকর্ড আগে থেকে নেই।
+8. Partner এবং Member-এর পরিচয়, হিসাব ও অনুমতি পৃথক থাকবে।
+
+**Member এবং Partner এক জিনিস নয়।**
+- Member: সমিতির কাছ থেকে লোন গ্রহণকারী সদস্য।
+- Partner: সমিতিতে অর্থ বিনিয়োগকারী ও অনুমোদিতভাবে পরিচালনায় অংশগ্রহণকারী ব্যক্তি।
+
+একই ব্যক্তি উভয় ভূমিকায় থাকলে একাধিক Role থাকতে পারে, কিন্তু আলাদা ID ও হিসাব থাকবে। Admin-এর অনুমোদন ছাড়া একটি Role থেকে অন্য Role-এ পরিবর্তন করা যাবে না।
+
+## 8. User Roles and Permissions
+
+### SUPER_ADMIN
+- সিস্টেমের সর্বোচ্চ নিয়ন্ত্রণ।
+- Settings, Role, Permission, System Configuration।
+- অনুমোদিত System Maintenance।
+- Audit Log দেখা।
+- Backup ও Restore নিয়ন্ত্রণ।
+- আর্থিক পোস্টিংয়ের ক্ষমতা কেবল স্পষ্টভাবে অনুমোদিত হলে।
+
+### ADMIN
+- Registration Review
+- Member/Partner/Staff Management
+- Loan Approval
+- Transaction Approval
+- Reports
+- Accounting Settings
+- Document Management
+- Website Content
+- Business Management
+
+### MANAGER
+- অনুমোদিত অপারেশন ও আবেদন পর্যালোচনা।
+- সীমাবদ্ধ Approval।
+- Management Reports।
+
+### ACCOUNTANT
+- Cashbook, Ledger, Income, Expense, Savings ও Loan Collection।
+- আর্থিক রেকর্ড তৈরি।
+- অনুমতি অনুযায়ী Reconciliation ও Reports।
+- নিজের তৈরি লেনদেনের অনুমোদন নিজে দিতে পারবে না।
+
+### STAFF
+- নির্ধারিত সদস্য তথ্য দেখা।
+- আবেদন সংগ্রহ।
+- কিস্তি সংগ্রহের অনুরোধ তৈরি।
+- রসিদ ও রিপোর্ট দেখা, অনুমতি অনুযায়ী।
+
+### LOAN_OFFICER
+- Loan Application
+- Verification
+- Guarantor ও Nominee Information
+- Repayment Schedule
+- Collection Follow-up
+
+### CASHIER
+- Cash Receipt
+- Cash Payment
+- Cashbook
+- Daily Closing
+- অনুমোদিত লেনদেনের রসিদ
+
+### MEMBER
+- নিজের Profile
+- নিজের Loan
+- নিজের Installments
+- নিজের Savings/DPS
+- নিজের Statements
+- নিজের Receipts
+- নিজের Nominee Information
+- অনুমোদিত Documents
+
+### PARTNER
+- নিজের Investment
+- Capital Contribution
+- Share/Ownership Information, প্রযোজ্য হলে
+- অনুমোদিত Profit/Loss Statements
+- Business Updates
+- নিজের Documents
+- অনুমোদিত Meeting/Notice
+
+প্রতিটি Role-এর অনুমতি Backend-এ যাচাই করতে হবে। শুধু Frontend থেকে মেনু লুকিয়ে নিরাপত্তা নিশ্চিত হয়েছে বলে ধরা যাবে না।
+
+## 9. Main Admin Dashboard
+
+Admin Dashboard হবে পুরো সিস্টেমের কেন্দ্রীয় নিয়ন্ত্রণ প্যানেল।
+
+### Dashboard Summary Cards
+
+- Total Members
+- Active Members
+- Pending Registrations
+- Total Partners
+- Active Staff
+- Pending Loan Applications
+- Approved Loans
+- Total Loan Disbursed
+- Outstanding Loan Principal
+- Today's Collection
+- Today's Expenses
+- Present Cash
+- Total Fund
+- Total Savings Liability
+- Partner Investment Capital
+- Business Capital
+- Pending Transactions
+- Pending Approvals
+
+প্রতিটি কার্ডে প্রকৃত ডেটাবেস থেকে হিসাব আসবে। কোনো কার্ডের সংখ্যা হার্ডকোড করা যাবে না।
+
+### Dashboard Charts
+
+- Monthly Collection
+- Loan Disbursement vs Recovery
+- Savings Growth
+- Income vs Expense
+- Cash Flow
+- Fund Movement
+- Business Investment Performance
+- Member Growth
+- Pending vs Approved Applications
+
+Date Filter: Today, 7 Days, This Month, Previous Month, Custom Range।
+
+প্রতিটি চার্টের সংখ্যার সঙ্গে রিপোর্টে ব্যবহৃত সূত্র ও সময়সীমা সামঞ্জস্যপূর্ণ হতে হবে।
+
+## 10. Member Management
+
+Member List-এ থাকবে:
+- Member ID
+- Name
+- Mobile
+- Joining Date
+- Status
+- Active Loan
+- Outstanding Principal
+- Savings Balance
+- Total Installments Paid
+- Due Installments
+- Details Button
+
+Member Profile Tabs:
+1. Personal Information
+2. KYC / Documents
+3. Nominee
+4. Loan Accounts
+5. Installment History
+6. Savings / DPS
+7. Transactions
+8. Receipts
+9. Account Statement
+10. Audit History, শুধু অনুমোদিত Staff-এর জন্য
+
+Member Status:
+- PENDING
+- ACTIVE
+- INACTIVE
+- SUSPENDED
+- CLOSED
+
+কোনো সদস্যকে Deactivate করলে তার ঐতিহাসিক Loan, Savings, Transaction বা Ledger মুছে ফেলা যাবে না।
+
+## 11. Partner / Investor Management
+
+Partner Dashboard আলাদা হবে।
+
+Partner ID Format: BBL1001, BBL1002, BBL1003 ...
+
+Partner Profile:
+- Partner ID
+- Name
+- Contact Information
+- Joining Date
+- Investment Contributions
+- Capital Account
+- Ownership/Share Agreement, প্রযোজ্য হলে
+- Approved Profit/Loss Allocation
+- Business Investments
+- Statements
+- Agreements & Documents
+- Partner Status
+
+Partner Dashboard-এ থাকবে:
+- Total Personal Investment
+- Capital Contribution History
+- Business-Wise Investment
+- Approved Profit/Loss
+- Distribution History
+- Pending Requests
+- Important Notices
+
+গুরুত্বপূর্ণ:
+- Partner Investment কখনো স্বয়ংক্রিয়ভাবে আয় বা লাভ হিসেবে গণ্য হবে না।
+- মূলধন ফেরত এবং লাভ বণ্টন আলাদা Transaction হবে।
+- Partner-এর লাভ নির্দিষ্ট চুক্তি, অনুমোদিত নীতি এবং প্রযোজ্য আইন অনুযায়ী হিসাব করতে হবে।
+- নিশ্চিত মুনাফার প্রতিশ্রুতি দেওয়া যাবে না, যদি তা বৈধ চুক্তি ও প্রযোজ্য বিধানের সঙ্গে সামঞ্জস্যপূর্ণ না হয়।
+- একজন Partner অন্য Partner-এর ব্যক্তিগত আর্থিক তথ্য দেখতে পারবে না।
+
+## 12. Staff Management
+
+Staff ID Format: STF-001, STF-002, STF-003 ...
+
+Staff Profile:
+- Staff ID
+- Name
+- Designation
+- Department
+- Mobile
+- Joining Date
+- Salary Structure, প্রযোজ্য হলে
+- Role
+- Permissions
+- Status
+
+Features:
+- Staff Registration
+- Admin Approval
+- Role Assignment
+- Permission Management
+- Attendance, প্রয়োজন হলে
+- Salary & Payroll, অনুমোদিত হলে
+- Leave Management, প্রয়োজন হলে
+- Staff Activity Log
+- Login History
+- Account Suspension
+
+Staff-এর Salary, Attendance ও ব্যক্তিগত তথ্য Role Permission অনুযায়ী সীমাবদ্ধ থাকবে।
+
+## 13. Loan Management System
+
+Loan Module হবে সিস্টেমের গুরুত্বপূর্ণ অংশ।
+
+### Loan Application
+
+- Application ID
+- Member ID
+- Requested Amount
+- Purpose
+- Loan Product
+- Profit/Charge Rate
+- Calculation Method
+- Tenure
+- Installment Count
+- Repayment Frequency
+- Requested Start Date
+- Guarantor
+- Nominee, প্রয়োজন অনুযায়ী
+- Required Documents
+- Verification Status
+- Approval Status
+
+### Loan Status
+
+- DRAFT
+- SUBMITTED
+- UNDER_REVIEW
+- VERIFIED
+- APPROVED
+- REJECTED
+- DISBURSEMENT_PENDING
+- DISBURSED
+- ACTIVE
+- COMPLETED
+- OVERDUE
+- CLOSED
+- CANCELLED
+
+### Loan Settings
+
+Admin নির্ধারণ করতে পারবে:
+- Loan Product
+- Minimum/Maximum Amount
+- Profit Rate
+- Flat অথবা Reducing-Balance Calculation
+- Tenure
+- Installment Frequency
+- Installment Count
+- Admission Fee
+- Insurance Rate
+- Advance Savings Rate
+- Penalty Rules
+- Early Settlement Policy
+
+প্রাথমিক Configuration:
+- Default Profit Rate: 10%
+- Default Insurance Rate: 0.5%
+- Default Admission Fee: ৳100
+- Default Advance Savings: নতুন Loan Amount-এর 5%
+
+এগুলো কেবল প্রাথমিক কনফিগারেশন। বাস্তব প্রয়োগের আগে সমিতির অনুমোদিত নীতি, চুক্তি এবং আইন অনুযায়ী Admin পরিবর্তন করতে পারবে।
+
+### Loan Calculation Example
+
+Loan Principal = ৳100,000
+
+যদি Flat Rate-এ 10% একবারের মোট নির্ধারিত চার্জ ধরা হয়:
+- Principal: ৳100,000
+- Total Profit/Charge: ৳10,000
+- Total Scheduled Repayment: ৳110,000
+
+এটি শুধু উদাহরণ; বাস্তবে কিস্তির সংখ্যা ও নির্ধারিত চার্জ অনুযায়ী ক্যালকুলেটর কাজ করবে।
+
+Reducing Balance ব্যবহার করলে প্রতিটি Period-এর Opening Principal, Charge, Principal Repayment এবং Closing Principal আলাদাভাবে হিসাব করতে হবে।
+
+Flat Rate এবং Reducing Balance একই পদ্ধতি নয়। ক্যালকুলেটরকে এক পদ্ধতির ফল অন্য পদ্ধতির নামে দেখানো যাবে না।
+
+### Loan Disbursement Workflow
+
+1. Member আবেদন করবে।
+2. Loan Officer তথ্য যাচাই করবে।
+3. Guarantor ও প্রয়োজনীয় Documents যাচাই হবে।
+4. অনুমোদিত কর্মকর্তা আবেদন পর্যালোচনা করবেন।
+5. অনুমোদিত হলে Disbursement Request তৈরি হবে।
+6. Disbursement-এর আগে অর্থের উৎস ও Available Cash যাচাই হবে।
+7. অনুমোদিত Disbursement-এর মাধ্যমে প্রকৃত লেনদেন তৈরি হবে।
+8. Ledger Posting হবে।
+9. Loan Account Active হবে।
+10. Repayment Schedule তৈরি হবে।
+11. Receipt ও Audit Log সংরক্ষণ হবে।
+
+শুধু আবেদন Approved হলেই Cash কমবে না। প্রকৃত Disbursement সম্পন্ন ও অনুমোদিত হওয়ার পরই আর্থিক পোস্টিং হবে।
+
+### Installment Collection
+
+- Member ID / Loan ID দিয়ে অনুসন্ধান।
+- নির্ধারিত কিস্তি দেখা।
+- Principal, Profit/Charge, Savings, Insurance ও Penalty আলাদা দেখানো।
+- আংশিক পেমেন্ট।
+- অতিরিক্ত পেমেন্ট।
+- একাধিক Loan-এর পেমেন্ট।
+- বকেয়া হিসাব।
+- আগাম পরিশোধ।
+- Early Settlement Quotation।
+- Payment Receipt।
+- Payment Reversal/Correction Workflow।
+
+একটি পেমেন্টকে একাধিকবার পোস্ট করা যাবে না। প্রতিটি পেমেন্টে Unique Idempotency Key অথবা সমমানের Duplicate Protection থাকতে হবে।
+
+## 14. Auto Balance Check for Installments
+
+কিস্তি দেওয়ার সময় সিস্টেম স্বয়ংক্রিয়ভাবে সংশ্লিষ্ট Member-এর অনুমোদিত Savings/Available Balance পরীক্ষা করবে।
+
+নিয়ম:
+1. Member ID ও Loan ID নির্বাচন করতে হবে।
+2. Member-এর উপলব্ধ ব্যালেন্স সার্ভার থেকে পুনরায় হিসাব করতে হবে।
+3. কোন ধরনের ব্যালেন্স ব্যবহারযোগ্য, তা স্পষ্টভাবে Settings-এ নির্ধারণ করতে হবে।
+4. Restricted Savings, DPS বা অন্য দায়বদ্ধ অর্থকে সাধারণ Available Balance হিসেবে গণ্য করা যাবে না।
+5. পর্যাপ্ত অনুমোদিত ব্যালেন্স থাকলে এবং সদস্যের বৈধ সম্মতি/অনুমোদন থাকলে Debit Request তৈরি হবে।
+6. প্রয়োজনীয় Approval ছাড়া স্বয়ংক্রিয় Debit বা Ledger Posting হবে না।
+7. পর্যাপ্ত ব্যালেন্স না থাকলে সিস্টেম ঘাটতি দেখাবে এবং বিকল্প Payment Method দেখাবে।
+8. একই Request একাধিকবার পাঠানো হলে Duplicate Debit হবে না।
+9. Member Statement-এ প্রতিটি Debit ও Credit দেখাতে হবে।
+10. পেমেন্টের পর Cash, Member Liability, Loan Outstanding এবং Ledger মিলিয়ে যাচাই করতে হবে।
+
+**Member-এর সঞ্চয় থেকে কিস্তি নেওয়া এবং Cash Collection এক হিসাব নয়।** উৎস অনুযায়ী সঠিক Double-Entry Posting করতে হবে।
+
+## 15. Savings and DPS Management
+
+Features:
+- Savings Account
+- Regular Savings
+- Advance Savings
+- DPS Plans
+- Deposit
+- Withdrawal Request
+- Withdrawal Approval
+- Savings Transfer, অনুমোদিত হলে
+- Savings Statement
+- Account Closing
+- Balance Verification
+
+Savings Account ID: SAV-000001, SAV-000002 ...
+
+Rules:
+- Deposit করলে সংশ্লিষ্ট Member Liability বাড়বে।
+- Deposit-এর অর্থকে আয় বা Profit হিসেবে গণ্য করা যাবে না।
+- Withdrawal হলে Member Liability কমবে।
+- প্রকৃত Cash বা Bank Account থেকে অর্থ বের হলে সেই অনুযায়ী Posting হবে।
+- DPS-এর মেয়াদ, কিস্তি, শর্ত ও প্রযোজ্য সুবিধা স্পষ্টভাবে দেখাতে হবে।
+- Restricted বা Matured হওয়ার নিয়ম অনুযায়ী টাকা তোলার অনুমতি নিয়ন্ত্রণ করতে হবে।
+
+## 16. Accounting Engine — সর্বোচ্চ অগ্রাধিকার
+
+সিস্টেমের আর্থিক নীতি হবে:
+
+**REQUEST FIRST → APPROVAL NEXT → FINANCIAL POSTING LAST**
+
+এবং:
+
+**SOURCE → TRANSACTION → LEDGER → ACCOUNT → BALANCE**
+
+কোনো গুরুত্বপূর্ণ Balance হাতে লিখে পরিবর্তন করা যাবে না। Balance হবে যাচাইকৃত Financial Entries থেকে গণনাযোগ্য।
+
+### Accounting Modules
+
+- Chart of Accounts
+- Cashbook
+- Bankbook, প্রযোজ্য হলে
+- General Ledger
+- Member Liability Ledger
+- Partner Capital Ledger
+- Loan Principal Ledger
+- Loan Charge/Profit Ledger
+- Savings Liability Ledger
+- Insurance Fund
+- Admission Fee Income
+- Business Capital
+- Income & Expense
+- Trial Balance
+- Financial Statements
+- Reconciliation
+- Closing Entries
+- Reversal & Adjustment
+
+### প্রয়োজনীয় Account Categories
+
+- Assets
+- Liabilities
+- Equity/Capital
+- Income
+- Expenses
+
+প্রাথমিক Account Mapping:
+- Present Cash: Asset
+- Member Savings Liability: Liability
+- Loan Principal Receivable: Asset
+- Partner Capital: Equity/Capital অথবা প্রযোজ্য চুক্তি অনুযায়ী সঠিক শ্রেণি
+- Business Capital: সংশ্লিষ্ট Business Investment Asset
+- Insurance Fund: প্রকৃত দায়/তহবিলের প্রকৃতি ও নীতি অনুযায়ী
+- Admission Fee: বৈধ নীতি অনুযায়ী Income
+- Loan Profit/Charge: স্বীকৃত নীতিমালা অনুযায়ী Income বা Receivable
+
+প্রকৃত হিসাবের শ্রেণিবিন্যাস প্রতিষ্ঠানের অনুমোদিত Accounting Policy অনুযায়ী স্থির করতে হবে। শুধু নাম দেখে কোনো Account ভুলভাবে শ্রেণিবিন্যাস করা যাবে না।
+
+### Double-Entry Rule
+
+প্রতিটি Posted Transaction-এর মোট Debit ও Credit সমান হতে হবে।
+
+প্রতিটি লেনদেনের সঙ্গে থাকবে:
+- Transaction ID
+- Source Type
+- Source ID
+- Debit Account
+- Credit Account
+- Amount
+- Transaction Date
+- Posting Date
+- Created By
+- Approved By
+- Status
+- Reference
+- Reversal Reference, প্রযোজ্য হলে
+
+অসম Debit/Credit হলে Transaction Post হবে না।
+
+### Present Cash এবং Total Fund
+
+দুটি আলাদা পরিমাপ হবে।
+
+Present Cash:
+প্রকৃত Cash Account-এর যাচাইকৃত বর্তমান ব্যালেন্স।
+
+Total Fund:
+অনুমোদিত নীতিমালা অনুযায়ী নির্ধারিত তহবিলের পরিমাপ; এটি Present Cash-এর সমান হওয়া বাধ্যতামূলক নয়।
+
+Dashboard-এ Total Fund দেখালে তার সংজ্ঞা, অন্তর্ভুক্ত Account এবং Calculation Rule Settings-এ স্পষ্ট থাকবে। সব Asset, Liability, Capital ও Fund-কে যোগ করে বিভ্রান্তিকর একটি সংখ্যা দেখানো যাবে না।
+
+### বাধ্যতামূলক Accounting Examples
+
+1. Savings Deposit:
+   - Cash বাড়বে।
+   - Member Savings Liability বাড়বে।
+   - Income বাড়বে না।
+
+2. Loan Disbursement:
+   - Cash কমবে।
+   - Loan Principal Receivable বাড়বে।
+   - এটিকে তাৎক্ষণিক Expense হিসেবে দেখানো যাবে না।
+
+3. Loan Principal Recovery:
+   - Cash বাড়বে।
+   - Loan Principal Receivable কমবে।
+   - Principal Recovery-কে Income বলা যাবে না।
+
+4. Loan Profit/Charge Collection:
+   - Cash বাড়বে।
+   - সংশ্লিষ্ট Receivable কমবে অথবা অনুমোদিত নীতি অনুযায়ী Income স্বীকৃত হবে।
+
+5. Partner Investment:
+   - Cash বাড়বে।
+   - Partner Capital বাড়বে।
+   - এটি স্বয়ংক্রিয়ভাবে Income নয়।
+
+6. Business Funding:
+   - Cash কমবে।
+   - Business Investment/Capital Asset বাড়বে।
+   - এটিকে স্বয়ংক্রিয়ভাবে Expense বলা যাবে না।
+
+7. Business Profit:
+   - প্রকৃত Profit ও Cash Receipt আলাদা যাচাই করতে হবে।
+   - প্রাপ্ত অর্থ, Receivable এবং Profit Recognition পৃথকভাবে হিসাব করতে হবে।
+
+8. Insurance Collection:
+   - 0.5% কনফিগারেশন অনুযায়ী নির্ধারিত হলে Cash বাড়বে।
+   - প্রকৃত Account Mapping অনুযায়ী Insurance Fund/Payable বাড়বে।
+   - স্বয়ংক্রিয়ভাবে Income করা যাবে না।
+
+9. Admission Fee:
+   - অনুমোদিত ৳100 ফি গ্রহণ করলে Cash ও সংশ্লিষ্ট Income/Account বাড়বে।
+
+10. Expense:
+   - অনুমোদিত Expense হলে Cash/Bank কমবে।
+   - Expense Account বাড়বে।
+   - Bill/Reference/Approval সংরক্ষণ করতে হবে।
+
+11. Member Savings দিয়ে কিস্তি পরিশোধ:
+   - Savings Liability কমবে।
+   - Loan Principal ও Charge সঠিকভাবে বরাদ্দ হবে।
+   - কেবল প্রকৃত Cash Receipt হলে Cash বাড়বে; Internal Savings Adjustment-কে Cash Collection হিসেবে দেখানো যাবে না।
+
+প্রতিটি Accounting Example-এর Automated Test লিখতে হবে।
+
+## 17. Transaction, Ledger ও Audit Safety
+
+- Posted Transaction সরাসরি Edit বা Delete করা যাবে না।
+- ভুল হলে Reversal বা Adjustment করতে হবে।
+- মূল Transaction-এর ইতিহাস অক্ষত থাকবে।
+- একই Request দ্বিতীয়বার Post হতে পারবে না।
+- প্রতিটি Approval-এর Actor, Time, Reason ও Status সংরক্ষণ করতে হবে।
+- অনুমোদিত লেনদেনের পরে Balance Recalculate করে যাচাই করতে হবে।
+- Failed Posting হলে আংশিক হিসাব রেখে দেওয়া যাবে না।
+- একাধিক Sheet/Database Record একসঙ্গে পরিবর্তিত হলে Atomicity বা নিরাপদ Recovery Strategy প্রয়োজন।
+- Google Sheets ব্যবহার করলে LockService, Unique IDs, Duplicate Checks, Retry Handling ও Reconciliation ব্যবহার করতে হবে।
+- Transaction, Ledger ও Account Balance নিয়মিত মিলিয়ে দেখা যাবে।
+
+## 18. Fees, Penalties and Settlement
+
+Admin Settings থেকে নির্ধারণ করা যাবে:
+- Admission Fee
+- Insurance
+- Advance Savings
+- Late Fee
+- Penalty Policy
+- Early Settlement Discount
+- Partial Payment Rules
+- Refund Policy
+- Waiver Approval
+
+প্রতিটি ফি এবং জরিমানার ক্ষেত্রে:
+- Calculation Basis
+- Effective Date
+- Applicable Loan Product
+- Approval Requirement
+- Member Disclosure
+- Accounting Treatment
+
+সংরক্ষণ করতে হবে।
+
+পূর্ববর্তী Loan-এর শর্ত পরিবর্তন করলে পুরোনো চুক্তি ও Schedule অক্ষত রাখতে হবে। নতুন নিয়ম কেবল অনুমোদিত Effective Date অনুযায়ী প্রযোজ্য হবে।
+
+## 19. Business & Development Management
+
+সমিতির ভবিষ্যৎ ব্যবসা ও উন্নয়ন প্রকল্প পরিচালনার জন্য Module থাকবে।
+
+Features:
+- Business Registration
+- Business ID
+- Project Name
+- Project Budget
+- Investment Request
+- Investment Approval
+- Capital Contributions
+- Business Expenses
+- Revenue
+- Receivables
+- Profit/Loss
+- Asset Register
+- Supporting Documents
+- Business Performance Reports
+
+প্রতিটি Business-এর জন্য পৃথক Ledger/Account Mapping থাকবে।
+
+Business-এ অর্থ পাঠানো, ব্যবসার আয় পাওয়া, Expense, Profit Recognition এবং Partner Profit Distribution আলাদা ঘটনা হিসেবে রেকর্ড করতে হবে।
+
+## 20. Cash Management
+
+Features:
+- Opening Cash
+- Cash Receipt
+- Cash Payment
+- Cash Transfer
+- Cashbook
+- Daily Collection
+- Daily Expense
+- Cash Closing
+- Physical Cash Count
+- Cash Variance Report
+- Cashier-wise Report
+
+Cashier দিনের শুরুতে Opening Balance এবং শেষে Closing Balance দেখতে পারবে।
+
+Physical Cash Count ও System Cash-এর মধ্যে পার্থক্য থাকলে Adjustment Request তৈরি হবে। অনুমোদন ছাড়া সিস্টেমের ব্যালেন্স বদলানো যাবে না।
+
+## 21. Receipt & Document Management
+
+প্রতিটি Receipt-এ থাকবে:
+- BBL SOMITI Name/Logo
+- Receipt Number
+- Transaction ID
+- Member/Partner ID
+- Payer Name
+- Date & Time
+- Payment Purpose
+- Amount
+- Breakdown
+- Payment Method
+- Received By
+- Approval/Posting Status
+- Verification Reference, প্রযোজ্য হলে
+
+শুধু প্রকৃত অনুমোদিত ও Posted Transaction-এর জন্য Final Receipt তৈরি হবে।
+
+Pending Payment-এর জন্য প্রয়োজন হলে Pending Acknowledgement দেওয়া যাবে; সেটিকে Final Receipt বলা যাবে না।
+
+Documents:
+- Profile Photo
+- NID/Identification
+- Nominee Documents
+- Guarantor Documents
+- Loan Agreement
+- Partner Agreement
+- Business Documents
+- Receipts
+- Other Approved Files
+
+Google Drive ব্যবহার করলে ব্যক্তিগত নথি Public Link করে রাখা যাবে না। অনুমোদিত ব্যবহারকারীই নথি দেখতে পারবে।
+
+## 22. Reports & Statements
+
+Admin Reports:
+- Daily Cashbook
+- Monthly Cashbook
+- General Ledger
+- Trial Balance
+- Income & Expense
+- Balance Sheet
+- Cash Flow
+- Loan Portfolio
+- Loan Outstanding
+- Overdue Loan Report
+- Installment Collection
+- Savings Liability
+- Partner Capital
+- Business Investment
+- Business Performance
+- Staff Activity
+- Audit Log
+- Transaction Reconciliation
+- Pending Approval
+- Member Statement
+- Partner Statement
+
+প্রতিটি Report-এ Date Range, Filter, Print, PDF Export এবং CSV/Excel Export থাকবে, যেখানে প্রযুক্তিগতভাবে উপযুক্ত।
+
+রিপোর্টের তথ্য এবং Dashboard-এর তথ্য একই Accounting Source থেকে গণনা করতে হবে। একই পরিমাপের জন্য দুই জায়গায় দুই রকম Formula ব্যবহার করা যাবে না।
+
+## 23. Notifications & Reminders
+
+- Registration Update
+- Loan Application Update
+- Loan Approval/Rejection
+- Installment Due Reminder
+- Overdue Reminder
+- Payment Confirmation
+- Receipt Ready
+- Savings Update
+- Partner Investment Update
+- Notice Board Update
+- Staff Task Notification
+
+Notification Channels:
+- In-App
+- Email, যদি কনফিগার করা থাকে
+- SMS/WhatsApp, অনুমোদিত API থাকলে
+
+বাস্তব API Integration ছাড়া SMS বা WhatsApp পাঠানো হয়েছে বলে দাবি করা যাবে না।
+
+সংবেদনশীল আর্থিক তথ্য বা পরিচয়পত্রের তথ্য সাধারণ Notification-এ প্রকাশ করা যাবে না।
+
+## 24. Settings Panel
+
+Admin Settings-এ থাকবে:
+
+### Organization
+- English Name
+- Bengali Name
+- Logo
+- Tagline
+- Establishment Date
+- Organization Description
+- Public Contact
+- Office Hours
+- Address Visibility
+- Language Defaults
+
+### Website
+- Primary Blue
+- Green
+- White
+- Menu Visibility
+- Homepage Sections
+- Banner
+- Notice
+- Footer
+- Public Loan Calculator
+
+### Finance
+- Currency
+- Chart of Accounts
+- Loan Products
+- Profit/Charge Rate
+- Insurance Rate
+- Admission Fee
+- Advance Savings Rate
+- Penalty Rules
+- Installment Frequency
+- Receipt Format
+- Financial Year
+- Accounting Policy
+
+### Security
+- Session Duration
+- Login Policy
+- Role Permissions
+- Password Policy
+- 2FA, প্রযোজ্য হলে
+- Audit Retention
+- Backup Policy
+
+Settings পরিবর্তনের আগে Permission ও Validation পরীক্ষা করতে হবে। পুরোনো Posted Transaction-এর হিসাব নীরবে পরিবর্তন করা যাবে না।
+
+## 25. Database Structure
+
+প্রয়োজন অনুযায়ী নিচের পৃথক Tables/Sheets তৈরি করবে:
+
+1. SYSTEM_INFO
+2. USERS
+3. ROLES
+4. PERMISSIONS
+5. USER_ROLES
+6. REGISTRATIONS
+7. MEMBERS
+8. NOMINEES
+9. GUARANTORS
+10. PARTNERS
+11. STAFF
+12. REQUESTS
+13. LOAN_APPLICATIONS
+14. LOANS
+15. REPAYMENT_SCHEDULES
+16. INSTALLMENT_ALLOCATIONS
+17. SAVINGS_ACCOUNTS
+18. DPS_ACCOUNTS
+19. TRANSACTIONS
+20. LEDGER
+21. ACCOUNTS
+22. RECEIPTS
+23. DOCUMENTS
+24. BUSINESSES
+25. BUSINESS_INVESTMENTS
+26. BUSINESS_TRANSACTIONS
+27. INCOME
+28. EXPENSES
+29. CASH_REGISTER
+30. NOTIFICATIONS
+31. AUDIT_LOG
+32. WEBSITE_SETTINGS
+33. BANNERS
+34. NOTICES
+35. BACKUP_LOG
+36. RECONCILIATION_LOG
+
+প্রতিটি Table-এ প্রয়োজন অনুযায়ী:
+- Unique Primary Key
+- Foreign Key/Reference
+- Created At
+- Updated At
+- Created By
+- Status
+- Validation Rules
+
+থাকবে।
+
+একই তথ্য বারবার অপ্রয়োজনীয়ভাবে সংরক্ষণ করবে না। গুরুত্বপূর্ণ সম্পর্ক ও Constraint বাস্তবায়ন করবে। Google Sheets-এ Database Constraints না থাকলে Backend-এ সমমানের Validation তৈরি করবে।
+
+## 26. Security Requirements
+
+- Server-Side Authorization
+- Secure Authentication
+- Password Hashing অথবা Trusted Auth Provider
+- CSRF Protection, যেখানে প্রযোজ্য
+- XSS Protection
+- Input Validation
+- Output Escaping
+- SQL Injection Protection, যদি SQL Database হয়
+- File Upload Validation
+- Rate Limiting
+- Session Expiry
+- Least-Privilege Access
+- Audit Logs
+- Sensitive Data Masking
+- Backup & Restore
+- Duplicate Transaction Protection
+- Error Logging without Secret Leakage
+
+কোনো User URL পরিবর্তন করে অন্য Member বা Partner-এর তথ্য দেখতে পারবে না।
+
+Client থেকে আসা Amount, Role, Approval Status, Balance বা Transaction ID সরাসরি বিশ্বাস করা যাবে না। Backend-এ আবার যাচাই করতে হবে।
+
+## 27. Data Backup & Recovery
+
+- নিয়মিত Backup।
+- গুরুত্বপূর্ণ পরিবর্তনের আগে Snapshot।
+- Database ও প্রয়োজনীয় Documents-এর Backup।
+- Backup File-এর Access Restriction।
+- Restore Procedure।
+- Restore Test।
+- Backup Success/Failure Log।
+- Recovery Point ও Recovery Time-এর লক্ষ্য নির্ধারণ।
+
+Backup সফল হয়েছে বলে দেখানোর আগে প্রকৃত ফলাফল যাচাই করতে হবে। Backup থাকলেই নিরাপদ—এমন ধরে নেওয়া যাবে না; Restore পরীক্ষা বাধ্যতামূলক।
+
+## 28. Performance & Reliability
+
+- বড় Dataset-এর জন্য Pagination।
+- প্রয়োজনমতো Filtering ও Search।
+- অপ্রয়োজনীয় বারবার Sheet Read/Write কমানো।
+- Batch Processing।
+- Server-Side Validation।
+- Caching শুধু নিরাপদ ও উপযুক্ত ডেটার জন্য।
+- Concurrency Protection।
+- Retry ও Timeout Handling।
+- Error Logging।
+- Failed Job Recovery।
+- Google Apps Script Quota ও Execution Limits পর্যবেক্ষণ।
+
+প্রকৃত ব্যবহারকারীর সংখ্যা ও ডেটার পরিমাণ অনুযায়ী Performance Test করতে হবে। সীমা ছাড়ালে কীভাবে উন্নত করা হবে, তার পরিকল্পনা দিতে হবে।
+
+## 29. Testing Plan
+
+Production-এ যাওয়ার আগে নিচের পরীক্ষা বাধ্যতামূলক।
+
+### ID Tests
+- একাধিক Member তৈরি।
+- Partner ID তৈরি।
+- Staff ID তৈরি।
+- একই সময়ে একাধিক Registration।
+- Duplicate ID প্রতিরোধ।
+- Cancelled Record-এর ID পুনর্ব্যবহার না হওয়া।
+
+### Authentication Tests
+- সঠিক Login।
+- ভুল Password।
+- Suspended Account।
+- Unauthorized Role।
+- অন্য Member-এর তথ্য দেখার চেষ্টা।
+- Session Expiry।
+- Password Reset।
+
+### Loan Tests
+- Loan Application।
+- Approval।
+- Disbursement।
+- Installment।
+- Partial Payment।
+- Overpayment।
+- Early Settlement।
+- Duplicate Payment।
+- Reversal।
+
+### Accounting Tests
+- প্রতিটি Posted Transaction-এর Debit = Credit।
+- Savings Deposit-এ Income ভুলভাবে না বাড়া।
+- Principal Recovery-তে Income ভুলভাবে না বাড়া।
+- Loan Disbursement-এ Cash ও Receivable সঠিক পরিবর্তন।
+- Partner Investment-এ Capital সঠিক পরিবর্তন।
+- Business Funding-এ Expense ভুলভাবে না বাড়া।
+- Savings থেকে কিস্তি সমন্বয়ে Cash ভুলভাবে না বাড়া।
+- Cashbook ও Ledger Reconciliation।
+- Transaction Retry করলে Double Posting না হওয়া।
+
+### UI Tests
+- Mobile Responsive।
+- Desktop Responsive।
+- বাংলা লেখা।
+- Form Validation।
+- Search ও Filter।
+- Pagination।
+- Print ও Export।
+- Empty State ও Error Handling।
+
+সব পরীক্ষার ফলাফল Test Report-এ দিতে হবে। ব্যর্থ পরীক্ষা থাকলে Production Release অনুমোদন করা যাবে না।
+
+## 30. Migration ও Existing Data Protection
+
+যদি আগের Apps Script/Sheets প্রকল্প থাকে:
+
+1. বিদ্যমান Code.gs ও HTML ফাইল পরীক্ষা করবে।
+2. Database Schema পরীক্ষা করবে।
+3. বিদ্যমান Sheet Name ও Column Mapping পরীক্ষা করবে।
+4. Existing IDs ও Counters পরীক্ষা করবে।
+5. Login ও Role System পরীক্ষা করবে।
+6. Loan, Savings, Transaction ও Ledger-এর ডেটা যাচাই করবে।
+7. Backup তৈরি করবে।
+8. Migration Script প্রস্তুত করবে।
+9. Test Copy-তে Migration চালাবে।
+10. Row Count, IDs, Amounts, Balances ও Relationships মিলিয়ে দেখবে।
+11. Rollback Plan তৈরি করবে।
+12. আমার অনুমোদনের পরে Production-এ প্রয়োগ করবে।
+
+পুরোনো সিস্টেমে `SYSTEM_SETTINGS` বা অন্য কোনো Sheet-এর নাম ভিন্ন হলে আগে প্রকৃত Schema পরীক্ষা করবে। অনুমান করে Sheet Delete বা Rename করবে না।
+
+## 31. Deployment & Custom Domain
+
+বর্তমান Apps Script Web App থাকলে:
+- প্রথমে Testing Deployment।
+- প্রয়োজনীয় Google Permissions।
+- সঠিক Execute As ও Access Configuration।
+- HTTPS।
+- Authentication পরীক্ষা।
+- Custom Domain-এর জন্য উপযুক্ত Hosting/Mapping পরিকল্পনা।
+- DNS ও SSL Configuration।
+- www.bblsomiti.com সংযোগের বাস্তব পদ্ধতি যাচাই।
+- Final Production URL।
+- Backup ও Rollback।
+
+Google Apps Script-এর Web App URL-এ Custom Domain সরাসরি বসানো সব ক্ষেত্রে সমর্থিত নয়। তাই প্রয়োজন হলে উপযুক্ত Frontend Hosting/Proxy Architecture নির্বাচন করবে। শুধু DNS পরিবর্তন করলেই কাজ হবে—এমন দাবি করবে না।
+
+## 32. Legal & Operational Safeguards
+
+বাংলাদেশে সমবায়, ক্ষুদ্রঋণ, সঞ্চয়, ঋণ, বিনিয়োগ, সদস্যের অর্থ গ্রহণ ও লাভ বণ্টনের জন্য প্রযোজ্য নিবন্ধন, অনুমোদন, আইন ও বিধি যাচাই করতে হবে।
+
+সফটওয়্যার তৈরি করলেই কোনো আর্থিক কার্যক্রম আইনগতভাবে অনুমোদিত হয়ে যায় না।
+
+- সদস্যের সম্মতি।
+- লিখিত Loan Terms।
+- Fees ও Charges Disclosure।
+- Privacy Policy।
+- Complaint Procedure।
+- Data Retention Policy।
+- Financial Audit।
+- Partner Agreement।
+- Investment Risk Disclosure।
+- প্রয়োজনীয় Regulatory Compliance।
+
+বাস্তব কার্যক্রম শুরু করার আগে যোগ্য আইনজীবী ও হিসাব বিশেষজ্ঞের পরামর্শ অনুযায়ী নিয়মগুলো চূড়ান্ত করতে হবে।
+
+## 33. Final Delivery Requirements
+
+সম্পূর্ণ কাজ শেষে আমাকে দিতে হবে:
+
+1. পূর্ণাঙ্গ Source Code।
+2. Frontend Files।
+3. Backend Files।
+4. Database Schema।
+5. Setup/Initialization Script।
+6. ID Generation Module।
+7. Authentication ও Authorization।
+8. Accounting Engine।
+9. Loan ও Savings Modules।
+10. Partner ও Staff Modules।
+11. Dashboard ও Reports।
+12. Website Settings।
+13. Document Management।
+14. Automated Test Suite।
+15. Test Results।
+16. Backup ও Restore Instructions।
+17. Deployment Guide।
+18. Custom Domain Guide।
+19. Admin User Creation Instructions।
+20. Configuration Guide।
+21. Known Limitations List।
+22. Final Security Checklist।
+
+প্রতিটি ফাইলের নাম, কাজ এবং কোথায় রাখতে হবে তা জানাবে। শুধু কয়েকটি অসম্পূর্ণ Code Snippet দিয়ে কাজ শেষ বলবে না।
+
+## 34. কাজ সম্পন্ন করার নিয়ম
+
+একবারে সবকিছু তৈরি করার চেষ্টা করতে পারো, কিন্তু ধাপে ধাপে যাচাই করতে হবে:
+
+PHASE 1 — Existing Project Audit & Architecture  
+PHASE 2 — Database & Authentication  
+PHASE 3 — Public Website & Branding  
+PHASE 4 — Member, Partner & Staff Portals  
+PHASE 5 — Loan, Installment & Savings  
+PHASE 6 — Accounting Engine & Ledger  
+PHASE 7 — Business, Cash & Reports  
+PHASE 8 — Settings, Notifications & Documents  
+PHASE 9 — Security, Backup & Automated Testing  
+PHASE 10 — Deployment & Production Verification  
+
+প্রতিটি Phase-এর Acceptance Test পাস না করলে পরবর্তী Phase-কে Production Ready বলা যাবে না।
+
+**চূড়ান্ত নির্দেশনা:** আমার BBL SOMITI-এর জন্য একটি বাস্তব, নিরাপদ, সুন্দর, নির্ভুল হিসাবভিত্তিক এবং ভবিষ্যতে সম্প্রসারণযোগ্য সফটওয়্যার তৈরি করো। UI-তে নীল, সাদা ও সবুজ ব্যবহার করো। কোনো Fake Balance, Fake Receipt, Hardcoded Dashboard Number বা শুধু দেখতে কাজ করে এমন Demo Button রাখবে না। সমস্ত আর্থিক হিসাব Backend থেকে যাচাই করবে।
+
+যেখানে সিদ্ধান্তের জন্য প্রয়োজনীয় তথ্য নেই, সেখানে নিজে থেকে বিপজ্জনক আর্থিক নিয়ম বানিয়ে প্রয়োগ করবে না। প্রথমে প্রস্তাবিত Default ও তার প্রভাব দেখাবে। প্রয়োজনীয় অনুমোদন ছাড়া কোনো গুরুত্বপূর্ণ আর্থিক নীতি, Migration বা Production পরিবর্তন করবে না।
+
+শেষে জানাবে:
+- কী কী সম্পূর্ণ হয়েছে।
+- কী কী পরীক্ষা পাস করেছে।
+- কী কী এখনো অসম্পূর্ণ।
+- কোথায় ঝুঁকি রয়েছে।
+- Production চালুর আগে আমার কী কী অনুমোদন প্রয়োজন।

@@ -1,0 +1,504 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized Google administrator allowed to manage BBL SOMITI cloud data.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "role": { "type": "string", "enum": ["SUPER_ADMIN", "ADMIN"] },
+        "addedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "addedBy", "createdAt", "updatedAt"]
+    },
+    "SomitiSettings": {
+      "title": "SomitiSettings",
+      "description": "Structured Somiti workspace settings, branding, formulas, financial state, and RBAC configurations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["BRANDING", "FORMULA", "FINANCIAL_STATE", "PARTNER_SETTINGS", "ROLES", "USERS", "COUNTERS", "AUDITS", "CO_ADMINS", "CONSTITUTION", "PORTAL_POLICY"] },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "payload": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "category", "ownerUid", "authorizedEmails", "payload", "updatedBy", "createdAt", "updatedAt"]
+    },
+    "Member": {
+      "title": "Member",
+      "description": "Cooperative member account, fee statuses, savings, and loan balance summary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullNameBn": { "type": "string", "maxLength": 120 },
+        "fullNameEn": { "type": "string", "maxLength": 120 },
+        "mobileNumber": { "type": "string", "maxLength": 30 },
+        "nidNumber": { "type": "string", "maxLength": 40 },
+        "address": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "SUSPENDED", "ARCHIVED"] },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "linkedGoogleEmail": { "type": "string", "maxLength": 200 },
+        "portalUid": { "type": "string", "maxLength": 128 },
+        "admissionFeeRequired": { "type": "number" },
+        "admissionFeePaid": { "type": "number" },
+        "admissionFeeStatus": { "type": "string", "enum": ["PAID", "PARTIAL", "PENDING"] },
+        "insuranceFeeRequired": { "type": "number" },
+        "insuranceFeePaid": { "type": "number" },
+        "insuranceStatus": { "type": "string", "enum": ["PAID", "PARTIAL", "PENDING"] },
+        "initialSavingsRequired": { "type": "number" },
+        "initialSavingsPaid": { "type": "number" },
+        "initialSavingsStatus": { "type": "string", "enum": ["PAID", "PARTIAL", "PENDING"] },
+        "currentLoanOutstanding": { "type": "number" },
+        "totalLoanDisbursedAmount": { "type": "number" },
+        "totalLoanPrincipalPaid": { "type": "number" },
+        "totalLoanProfitPaid": { "type": "number" },
+        "totalSavingsDeposits": { "type": "number" },
+        "totalSavingsWithdrawals": { "type": "number" },
+        "currentSavingsBalance": { "type": "number" },
+        "extraData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "fullNameBn", "fullNameEn", "mobileNumber", "nidNumber", "address", "status",
+        "ownerUid", "authorizedEmails", "linkedGoogleEmail",
+        "admissionFeeRequired", "admissionFeePaid", "admissionFeeStatus",
+        "insuranceFeeRequired", "insuranceFeePaid", "insuranceStatus",
+        "initialSavingsRequired", "initialSavingsPaid", "initialSavingsStatus",
+        "currentLoanOutstanding", "totalLoanDisbursedAmount", "totalLoanPrincipalPaid", "totalLoanProfitPaid",
+        "totalSavingsDeposits", "totalSavingsWithdrawals", "currentSavingsBalance",
+        "extraData", "createdAt", "updatedAt"
+      ]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "Member loan record including installment schedule and recovery amounts.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberNameBn": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "portalUid": { "type": "string", "maxLength": 128 },
+        "principalAmount": { "type": "number" },
+        "profitRatePercent": { "type": "number" },
+        "totalPayableAmount": { "type": "number" },
+        "totalPaidAmount": { "type": "number" },
+        "remainingAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "DISBURSED", "ACTIVE", "COMPLETED", "OVERDUE", "REJECTED", "CLOSED"] },
+        "installments": { "type": "array" },
+        "extraData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "memberId", "memberNameBn", "ownerUid", "authorizedEmails",
+        "principalAmount", "profitRatePercent", "totalPayableAmount", "totalPaidAmount", "remainingAmount",
+        "status", "installments", "extraData", "createdAt", "updatedAt"
+      ]
+    },
+    "MemberReceipt": {
+      "title": "MemberReceipt",
+      "description": "Issued payment receipt for member savings, installments, admission, or insurance fees.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "receiptNumber": { "type": "string", "maxLength": 64 },
+        "memberId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "memberNameBn": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "portalUid": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "maxLength": 50 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "maxLength": 30 },
+        "date": { "type": "string", "maxLength": 40 },
+        "extraData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "receiptNumber", "memberId", "memberNameBn", "ownerUid", "authorizedEmails",
+        "category", "amount", "paymentMethod", "date", "extraData", "createdAt", "updatedAt"
+      ]
+    },
+    "MemberRequest": {
+      "title": "MemberRequest",
+      "description": "Member-submitted or partner-submitted payment, loan, admission, or profile update request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestKind": { "type": "string", "enum": ["PAYMENT", "PROFILE", "LOAN", "ADMISSION"] },
+        "memberId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "portalUid": { "type": "string", "maxLength": 128 },
+        "submittedByPartnerId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "amount": { "type": "number" },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "requestKind", "memberId", "ownerUid", "authorizedEmails",
+        "status", "amount", "payload", "createdAt", "updatedAt"
+      ]
+    },
+    "Partner": {
+      "title": "Partner",
+      "description": "Somiti investor partner account and capital balance summary.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "partnerName": { "type": "string", "maxLength": 120 },
+        "mobileNumber": { "type": "string", "maxLength": 30 },
+        "status": { "type": "string", "enum": ["ACTIVE", "INACTIVE", "SUSPENDED", "ARCHIVED"] },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "linkedGoogleEmail": { "type": "string", "maxLength": 200 },
+        "portalUid": { "type": "string", "maxLength": 128 },
+        "totalInvested": { "type": "number" },
+        "totalWithdrawn": { "type": "number" },
+        "currentBalance": { "type": "number" },
+        "extraData": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "partnerName", "mobileNumber", "status", "ownerUid", "authorizedEmails", "linkedGoogleEmail",
+        "totalInvested", "totalWithdrawn", "currentBalance", "extraData", "createdAt", "updatedAt"
+      ]
+    },
+    "PartnerRecord": {
+      "title": "PartnerRecord",
+      "description": "Partner investment, withdrawal, profit allocation, application, certificate, and lifecycle record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recordKind": {
+          "type": "string",
+          "enum": [
+            "INVESTMENT", "WITHDRAWAL", "DISTRIBUTION", "PARTNER_REQUEST",
+            "PROFIT_ALLOCATION", "PROFIT_PAYMENT", "PROFILE_REQUEST", "SUPPORT_TICKET",
+            "SOCIETY_NOTICE", "APPLICATION", "CERTIFICATE", "CERT_AUDIT",
+            "LIFECYCLE_REQUEST", "MONTHLY_CONTRIBUTION", "SHARE_SNAPSHOT"
+          ]
+        },
+        "partnerId": { "type": "string", "maxLength": 64 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "portalUid": { "type": "string", "maxLength": 128 },
+        "submittedByPartnerId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "status": { "type": "string", "maxLength": 40 },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "recordKind", "partnerId", "ownerUid", "authorizedEmails",
+        "amount", "status", "payload", "createdAt", "updatedAt"
+      ]
+    },
+    "BusinessProject": {
+      "title": "BusinessProject",
+      "description": "Cooperative business venture with capital deposits, revenue, expenses, and net profit.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 150 },
+        "status": { "type": "string", "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "capitalInvested": { "type": "number" },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "status", "ownerUid", "authorizedEmails", "capitalInvested", "payload", "createdAt", "updatedAt"]
+    },
+    "TransactionJournal": {
+      "title": "TransactionJournal",
+      "description": "Double-entry ledger transaction entry (expenses, contra transfers, collections, vouchers).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "date": { "type": "string", "maxLength": 40 },
+        "timestamp": { "type": "string", "maxLength": 40 },
+        "referenceType": { "type": "string", "enum": ["MEMBER", "PARTNER", "LOAN", "SAVINGS", "DPS", "INSURANCE", "ADMISSION", "EXPENSE", "BUSINESS"] },
+        "referenceId": { "type": "string", "maxLength": 80 },
+        "referenceName": { "type": "string", "maxLength": 150 },
+        "transactionType": { "type": "string", "maxLength": 250 },
+        "amount": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "BANK", "BKASH", "NAGAD", "ROCKET"] },
+        "debitAccount": { "type": "string", "maxLength": 100 },
+        "creditAccount": { "type": "string", "maxLength": 100 },
+        "approvalStatus": { "type": "string", "enum": ["PENDING", "APPROVED", "POSTED", "REJECTED", "CANCELLED"] },
+        "approvedBy": { "type": "string", "maxLength": 120 },
+        "postedBy": { "type": "string", "maxLength": 120 },
+        "receiptNumber": { "type": "string", "maxLength": 64 },
+        "auditTrail": { "type": "string", "maxLength": 400 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "partnerScope": { "type": "string", "maxLength": 32 },
+        "partnerEmails": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "date", "timestamp", "referenceType", "referenceId", "referenceName",
+        "transactionType", "amount", "paymentMethod", "debitAccount", "creditAccount",
+        "approvalStatus", "approvedBy", "postedBy", "receiptNumber", "auditTrail",
+        "ownerUid", "authorizedEmails", "createdAt", "updatedAt"
+      ]
+    },
+    "ApprovalItem": {
+      "title": "ApprovalItem",
+      "description": "Pending or processed administrative approval queue entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "maxLength": 64 },
+        "applicantName": { "type": "string", "maxLength": 150 },
+        "applicantId": { "type": "string", "maxLength": 80 },
+        "amount": { "type": "number" },
+        "requestDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED", "REVISION_NEEDED"] },
+        "details": { "type": "string", "maxLength": 500 },
+        "submittedBy": { "type": "string", "maxLength": 120 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "type", "applicantName", "applicantId", "amount", "requestDate",
+        "status", "details", "submittedBy", "ownerUid", "authorizedEmails", "createdAt", "updatedAt"
+      ]
+    },
+    "NoticeRecord": {
+      "title": "NoticeRecord",
+      "description": "Cooperative announcement or notice published by administration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "maxLength": 2000 },
+        "targetAudience": { "type": "string", "maxLength": 40 },
+        "isPublished": { "type": "boolean" },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "authorizedEmails": { "type": "array" },
+        "payload": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "title", "content", "targetAudience", "isPublished",
+        "ownerUid", "authorizedEmails", "payload", "createdAt", "updatedAt"
+      ]
+    },
+    "AdminRequest": {
+      "title": "AdminRequest",
+      "description": "Access request submitted by a verified Google user awaiting Bootstrapped Admin approval.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "note": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "status", "note", "createdAt", "updatedAt"]
+    },
+    "PortalDirectoryEntry": {
+      "title": "PortalDirectoryEntry",
+      "description": "Zero-PII lookup index mapping hashed user IDs, mobile numbers, or demo emails to deterministic portal Firebase Auth emails.",
+      "type": "object",
+      "properties": {
+        "lookupKey": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authEmail": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["MEMBER", "PARTNER"] },
+        "targetId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "portalUid": { "type": "string", "maxLength": 128 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["lookupKey", "authEmail", "role", "targetId", "portalUid", "ownerUid", "createdAt", "updatedAt"]
+    },
+    "PortalUsageRecord": {
+      "title": "PortalUsageRecord",
+      "description": "Per-user daily portal active time, visit count, and cloud sync counter for quota protection.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "enum": ["MEMBER", "PARTNER"] },
+        "actorId": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "dateKey": { "type": "string", "minLength": 8, "maxLength": 16 },
+        "activeSeconds": { "type": "number" },
+        "visits": { "type": "number" },
+        "syncCount": { "type": "number" },
+        "lastSyncMs": { "type": "number" },
+        "lastResetStamp": { "type": "string", "maxLength": 40 },
+        "ownerUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "role", "actorId", "dateKey",
+        "activeSeconds", "visits", "syncCount", "lastSyncMs",
+        "lastResetStamp", "ownerUid", "createdAt", "updatedAt"
+      ]
+    },
+    "PublicPortalConfig": {
+      "title": "PublicPortalConfig",
+      "description": "Zero-PII public login branding, social links, membership fee/form config, and loan calculator defaults.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "englishName": { "type": "string", "maxLength": 120 },
+        "banglaName": { "type": "string", "maxLength": 120 },
+        "taglineBn": { "type": "string", "maxLength": 200 },
+        "taglineEn": { "type": "string", "maxLength": 200 },
+        "logoUrl": { "type": "string", "maxLength": 400000 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "facebookUrl": { "type": "string", "maxLength": 300 },
+        "imoUrl": { "type": "string", "maxLength": 300 },
+        "membershipFee": { "type": "number" },
+        "formConfig": { "type": "object" },
+        "loanCalcConfig": { "type": "object" },
+        "updatedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "englishName", "banglaName", "taglineBn", "taglineEn",
+        "logoUrl", "youtubeUrl", "facebookUrl", "imoUrl", "membershipFee",
+        "formConfig", "loanCalcConfig", "updatedBy", "createdAt", "updatedAt"
+      ]
+    },
+    "MembershipApplication": {
+      "title": "MembershipApplication",
+      "description": "Sensitive new member admission application submitted publicly and readable/reviewable strictly by admins.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^BBL-APP-[0-9]{8}-[A-Z0-9]{6}$" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "applicantNameBn": { "type": "string", "maxLength": 120 },
+        "applicantNameEn": { "type": "string", "maxLength": 120 },
+        "mobileNumber": { "type": "string", "maxLength": 30 },
+        "nidNumber": { "type": "string", "maxLength": 40 },
+        "personal": { "type": "object" },
+        "address": { "type": "object" },
+        "nominee": { "type": "object" },
+        "documents": { "type": "object" },
+        "declaration": { "type": "object" },
+        "reviewNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id", "status", "applicantNameBn", "applicantNameEn", "mobileNumber", "nidNumber",
+        "personal", "address", "nominee", "documents", "declaration",
+        "reviewNote", "reviewedBy", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Verified administrator UID registry."
+    },
+    "/somiti_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/SomitiSettings" },
+      "description": "Core Somiti configuration, branding, RBAC, and financial state documents."
+    },
+    "/members/{memberId}": {
+      "schema": { "$ref": "#/entities/Member" },
+      "description": "Somiti members registry and account ledgers."
+    },
+    "/loans/{loanId}": {
+      "schema": { "$ref": "#/entities/Loan" },
+      "description": "Disbursed and pending member loan contracts."
+    },
+    "/member_receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/MemberReceipt" },
+      "description": "Verified payment receipts for member transactions."
+    },
+    "/member_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/MemberRequest" },
+      "description": "Member-submitted payment and profile modification requests."
+    },
+    "/partners/{partnerId}": {
+      "schema": { "$ref": "#/entities/Partner" },
+      "description": "Investor partner profiles and equity balances."
+    },
+    "/partner_records/{recordId}": {
+      "schema": { "$ref": "#/entities/PartnerRecord" },
+      "description": "Partner capital investments, withdrawals, profit distributions, and certificates."
+    },
+    "/businesses/{businessId}": {
+      "schema": { "$ref": "#/entities/BusinessProject" },
+      "description": "Somiti-operated business enterprise ventures."
+    },
+    "/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/TransactionJournal" },
+      "description": "Double-entry ledger journal and operating expense records."
+    },
+    "/approvals/{approvalId}": {
+      "schema": { "$ref": "#/entities/ApprovalItem" },
+      "description": "Quick voucher and administrative approval queue items."
+    },
+    "/notices/{noticeId}": {
+      "schema": { "$ref": "#/entities/NoticeRecord" },
+      "description": "System notices and announcements."
+    },
+    "/admin_requests/{requestUid}": {
+      "schema": { "$ref": "#/entities/AdminRequest" },
+      "description": "Pending co-admin Google access requests approved by the bootstrapped owner."
+    },
+    "/portal_directory/{lookupKey}": {
+      "schema": { "$ref": "#/entities/PortalDirectoryEntry" },
+      "description": "Zero-PII credential lookup index for Member and Partner cross-device User ID / Mobile / Demo Email sign-in."
+    },
+    "/portal_usage/{usageId}": {
+      "schema": { "$ref": "#/entities/PortalUsageRecord" },
+      "description": "Daily portal active time, visit count, and cloud sync count per authenticated Member or Partner UID."
+    },
+    "/public_config/{configId}": {
+      "schema": { "$ref": "#/entities/PublicPortalConfig" },
+      "description": "Non-sensitive public login branding, support links, membership form settings, and calculator defaults."
+    },
+    "/membership_applications/{appId}": {
+      "schema": { "$ref": "#/entities/MembershipApplication" },
+      "description": "Publicly submitted membership applications containing PII; strictly admin-only read/review."
+    }
+  }
+}

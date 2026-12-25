@@ -1,0 +1,148 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    font-size: 14px;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    overflow-x: clip;
+  }
+
+  @media (min-width: 640px) {
+    html {
+      font-size: 16px;
+    }
+  }
+
+  body {
+    font-family: 'Hind Siliguri', 'Noto Sans Bengali', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-x: clip;
+    overscroll-behavior-y: contain;
+  }
+
+  @media (min-width: 640px) {
+    body {
+      font-size: 14px;
+      line-height: 1.55;
+    }
+  }
+
+  button,
+  a,
+  select,
+  [role='button'] {
+    touch-action: manipulation;
+  }
+
+  .font-mono,
+  [data-numeric='true'] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.font-bengali {
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  line-height: 1.48;
+}
+
+@media (min-width: 640px) {
+  .font-bengali {
+    line-height: 1.55;
+  }
+}
+
+.font-display {
+  font-family: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    transform: translate3d(-100%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 180ms ease-out;
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+button:focus {
+  outline: none;
+}
+
+@media (max-width: 639px) {
+  input[type='text'],
+  input[type='number'],
+  input[type='password'],
+  input[type='email'],
+  input[type='tel'],
+  input[type='date'],
+  select,
+  textarea {
+    font-size: 13.5px;
+  }
+}
+
+@media screen {
+  #bbl-isolated-print-portal {
+    display: none !important;
+  }
+}
+
+@media print {
+  body[data-print-mode="portal"] #root {
+    display: none !important;
+  }
+  body[data-print-mode="isolated"] > *:not(#bbl-isolated-print-portal) {
+    display: none !important;
+  }
+}
+

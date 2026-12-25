@@ -1,0 +1,6 @@
+{
+  "name": "BBL SOMITI — বহুমুখী সমবায় সমিতি",
+  "description": "BBL SOMITI-এর আধুনিক ও সুরক্ষিত ব্যাংকিং ওয়েব পোর্টাল লগইন পেজ। সততা, সেবা, একতা, প্রগতি।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
