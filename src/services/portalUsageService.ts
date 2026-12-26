@@ -97,18 +97,18 @@ export const PORTAL_USAGE_UPDATED_EVENT = 'bbl_portal_usage_updated';
 const SESSION_VISIT_TOKEN_KEY = 'bbl_portal_visit_token_v1';
 
 export const DEFAULT_MEMBER_QUOTA: PortalRoleQuotaConfig = {
-  enabled: false,
+  enabled: true,
   dailyMaxMinutes: 0,
-  dailyMaxVisits: 0,
+  dailyMaxVisits: 5,
   dailyMaxSyncs: 3,
   syncCooldownMinutes: 15,
   idleListenerPauseSeconds: 60,
 };
 
 export const DEFAULT_PARTNER_QUOTA: PortalRoleQuotaConfig = {
-  enabled: false,
+  enabled: true,
   dailyMaxMinutes: 0,
-  dailyMaxVisits: 0,
+  dailyMaxVisits: 8,
   dailyMaxSyncs: 8,
   syncCooldownMinutes: 5,
   idleListenerPauseSeconds: 90,
@@ -512,11 +512,20 @@ class PortalUsageService {
     const maxVisits = effective.dailyMaxVisits > 0 ? effective.dailyMaxVisits : 0;
     const maxSyncs = effective.dailyMaxSyncs > 0 ? effective.dailyMaxSyncs : 0;
 
-    const lockReason: PortalLockReason = null;
-    const syncLimitReached = false;
+    let lockReason: PortalLockReason = null;
+    if (effective.blocked) {
+      lockReason = 'BLOCKED';
+    } else if (effective.enabled && maxSeconds > 0 && rec.activeSeconds >= maxSeconds) {
+      lockReason = 'TIME_EXCEEDED';
+    } else if (effective.enabled && maxVisits > 0 && rec.visits > maxVisits) {
+      // Allow the active visit equal to maxVisits; lock on any attempt beyond maxVisits
+      lockReason = 'VISITS_EXCEEDED';
+    }
+
+    const syncLimitReached = Boolean(effective.enabled && maxSyncs > 0 && rec.syncCount >= maxSyncs);
 
     return {
-      isLocked: false,
+      isLocked: lockReason !== null,
       lockReason,
       syncLimitReached,
       usedSeconds: rec.activeSeconds,
@@ -598,10 +607,10 @@ class PortalUsageService {
     const key = this.makeLogKey(role, cleanActorId);
     const lastPush = this.lastCloudCheckpointMs.get(key) || 0;
     const nowMs = Date.now();
-    // Write Firestore checkpoint at most once every 2 minutes of active use, or immediately when locked
+    // Write Firestore checkpoint at most once every 5 minutes of active use (saves write quota), or immediately when locked
     const shouldCheckpointCloud =
       Boolean(uid) &&
-      ((!prevStatus.isLocked && nextStatus.isLocked) || nowMs - lastPush >= 120_000);
+      ((!prevStatus.isLocked && nextStatus.isLocked) || nowMs - lastPush >= 300_000);
 
     if (shouldCheckpointCloud) {
       this.lastCloudCheckpointMs.set(key, nowMs);
@@ -614,11 +623,78 @@ class PortalUsageService {
     this.lastCloudCheckpointMs.set(this.makeLogKey(role, actorId), Date.now());
   }
 
+  public checkLoginAllowed(
+    role: PortalActorRole,
+    actorId: string,
+    uid = ''
+  ): { allowed: boolean; reason?: 'BLOCKED' | 'VISITS_EXCEEDED' | 'TIME_EXCEEDED'; message?: string; status: PortalUsageStatus } {
+    const rec = this.getUsageRecord(role, actorId, uid);
+    const effective = this.getEffectiveQuota(role, actorId);
+    const status = this.evaluateUsage(role, actorId, uid);
+    const bn = (n: number) =>
+      String(n).replace(/\d/g, (d) => ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'][Number(d)] ?? d);
+
+    if (effective.blocked) {
+      return {
+        allowed: false,
+        reason: 'BLOCKED',
+        status,
+        message: effective.blockReason
+          ? `আপনার অ্যাকাউন্টটি সাময়িকভাবে স্থগিত রয়েছে (${effective.blockReason})। অনুগ্রহ করে সমিতি অফিসের সাথে যোগাযোগ করুন।`
+          : 'আপনার অ্যাকাউন্টটি সাময়িকভাবে স্থগিত রয়েছে। অনুগ্রহ করে সমিতি অফিসের সাথে যোগাযোগ করুন।',
+      };
+    }
+
+    if (effective.enabled && effective.dailyMaxMinutes > 0 && rec.activeSeconds >= effective.dailyMaxMinutes * 60) {
+      return {
+        allowed: false,
+        reason: 'TIME_EXCEEDED',
+        status,
+        message: `আজকের দৈনিক ব্যবহার সীমা (${bn(effective.dailyMaxMinutes)} মিনিট) পূর্ণ হয়েছে। আগামীকাল পুনরায় লগইন করতে পারবেন অথবা জরুরি প্রয়োজনে সমিতি অফিসে যোগাযোগ করুন।`,
+      };
+    }
+
+    const expectedToken = `${rec.dateKey}:${role}:${String(actorId || '').trim()}`;
+    const hasActiveTabToken = this.getTabVisitToken() === expectedToken;
+    if (!hasActiveTabToken && effective.enabled && effective.dailyMaxVisits > 0 && rec.visits >= effective.dailyMaxVisits) {
+      return {
+        allowed: false,
+        reason: 'VISITS_EXCEEDED',
+        status,
+        message: `ক্লাউড কোটা সুরক্ষার জন্য আজ আপনার সর্বোচ্চ ${bn(effective.dailyMaxVisits)} বার লগইন সীমা পূর্ণ হয়েছে। আগামীকাল আবার লগইন করতে পারবেন অথবা জরুরি প্রয়োজনে অ্যাডমিনের সাথে যোগাযোগ করুন।`,
+      };
+    }
+
+    return { allowed: true, status };
+  }
+
   public canPerformCloudSync(
-    _role: PortalActorRole,
-    _actorId: string,
-    _opts?: { force?: boolean; hasLocalCache?: boolean; uid?: string }
+    role: PortalActorRole,
+    actorId: string,
+    opts?: { force?: boolean; hasLocalCache?: boolean; uid?: string }
   ): { allowed: boolean; reason?: 'QUOTA_LOCKED' | 'COOLDOWN_USE_CACHE' | 'SYNC_LIMIT_REACHED'; remainingCooldownSec?: number } {
+    const status = this.evaluateUsage(role, actorId, opts?.uid || '');
+    if (status.isLocked) {
+      return { allowed: false, reason: 'QUOTA_LOCKED' };
+    }
+    if (opts?.force) {
+      return { allowed: true };
+    }
+    if (opts?.hasLocalCache && status.syncLimitReached) {
+      return { allowed: false, reason: 'SYNC_LIMIT_REACHED' };
+    }
+    if (opts?.hasLocalCache && status.syncCooldownMinutes > 0) {
+      const rec = this.getUsageRecord(role, actorId, opts?.uid || '');
+      const elapsedMs = Date.now() - (rec.lastSyncMs || 0);
+      const cooldownMs = status.syncCooldownMinutes * 60_000;
+      if (rec.lastSyncMs > 0 && elapsedMs < cooldownMs) {
+        return {
+          allowed: false,
+          reason: 'COOLDOWN_USE_CACHE',
+          remainingCooldownSec: Math.ceil((cooldownMs - elapsedMs) / 1000),
+        };
+      }
+    }
     return { allowed: true };
   }
 

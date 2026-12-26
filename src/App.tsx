@@ -71,6 +71,8 @@ import {
   verifyActiveSession,
   touchSessionActivity,
   clearAllSessions,
+  hasTabPortalSession,
+  PORTAL_WARNING_BEFORE_MS,
 } from './utils/security';
 
 export default function App() {
@@ -86,20 +88,8 @@ export default function App() {
       return false;
     }
   });
-  const [loggedMemberId, setLoggedMemberId] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('bbl_logged_member_id');
-    } catch {
-      return null;
-    }
-  });
-  const [loggedPartnerId, setLoggedPartnerId] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('bbl_logged_partner_id');
-    } catch {
-      return null;
-    }
-  });
+  const [loggedMemberId, setLoggedMemberId] = useState<string | null>(() => hasTabPortalSession('MEMBER_PORTAL'));
+  const [loggedPartnerId, setLoggedPartnerId] = useState<string | null>(() => hasTabPortalSession('PARTNER_PORTAL'));
   const [loggedStaffUserId, setLoggedStaffUserId] = useState<string | null>(() => {
     try {
       return localStorage.getItem('bbl_logged_staff_userid');
@@ -637,46 +627,89 @@ export default function App() {
 
   const [loginError, setLoginError] = useState<string | null>(null);
   const [googleLoginBusy, setGoogleLoginBusy] = useState<boolean>(false);
+  const [sessionWarningSec, setSessionWarningSec] = useState<number | null>(null);
+  const [offlineCacheNotice, setOfflineCacheNotice] = useState<string | null>(null);
 
-  // Automatic inactivity timeout & periodic session integrity check (30 min idle lock)
+  // Banking-style inactivity & background auto-logout:
+  // - Admin/Staff: 30-min persistent session (safe when switching apps to copy info)
+  // - Members/Partners: tab-lifetime session + 3-min idle/background auto-logout with 30s warning
   useEffect(() => {
-    if (currentView === 'LOGIN') return;
+    if (currentView === 'LOGIN') {
+      setSessionWarningSec(null);
+      return;
+    }
 
+    const isPortalView = currentView === 'MEMBER_PORTAL' || currentView === 'PARTNER_PORTAL';
     let lastTouch = 0;
     const handleActivity = () => {
       const now = Date.now();
-      if (now - lastTouch > 25000) {
+      if (now - lastTouch > 5000) {
         lastTouch = now;
         touchSessionActivity();
+      }
+      setSessionWarningSec(null);
+    };
+
+    const forceLogout = (reason?: 'EXPIRED' | 'IDLE' | 'TAMPERED' | 'NONE') => {
+      setSessionWarningSec(null);
+      setOfflineCacheNotice(null);
+      portalUsageService.clearCurrentVisitSession();
+      clearAllSessions();
+      if (!cloudSyncService.getState().isCloudAdmin) {
+        void cloudSyncService.disconnectGoogleCloud();
+      }
+      setIsAdminLoggedIn(false);
+      setLoggedStaffUserId(null);
+      setLoggedMemberId(null);
+      setLoggedPartnerId(null);
+      setShowIntroScreen(false);
+      setCurrentView('LOGIN');
+      setLoginError(
+        reason === 'IDLE'
+          ? isPortalView
+            ? 'নিরাপত্তার স্বার্থে কিছু সময় নিষ্ক্রিয় বা অ্যাপের বাইরে থাকায় আপনার অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে লগআউট হয়েছে। অনুগ্রহ করে পুনরায় লগইন করুন।'
+            : 'নিরাপত্তার স্বার্থে দীর্ঘ সময় নিষ্ক্রিয় থাকায় আপনার সেশন স্বয়ংক্রিয়ভাবে লগআউট হয়েছে। পুনরায় লগইন করুন।'
+          : 'সেশনের মেয়াদ শেষ হয়েছে বা তথ্য পরিবর্তিত হয়েছে। অনুগ্রহ করে পুনরায় লগইন করুন।'
+      );
+    };
+
+    const checkSessionNow = async () => {
+      const check = await verifyActiveSession();
+      if (!check.valid) {
+        forceLogout(check.reason);
+        return;
+      }
+      if (
+        isPortalView &&
+        typeof check.remainingIdleMs === 'number' &&
+        check.remainingIdleMs <= PORTAL_WARNING_BEFORE_MS
+      ) {
+        setSessionWarningSec(Math.max(1, Math.ceil(check.remainingIdleMs / 1000)));
+      } else {
+        setSessionWarningSec(null);
       }
     };
 
     const events = ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'];
     events.forEach((ev) => window.addEventListener(ev, handleActivity, { passive: true }));
 
-    const interval = window.setInterval(async () => {
-      const check = await verifyActiveSession();
-      if (!check.valid) {
-        clearAllSessions();
-        if (!cloudSyncService.getState().isCloudAdmin) {
-          void cloudSyncService.disconnectGoogleCloud();
-        }
-        setIsAdminLoggedIn(false);
-        setLoggedStaffUserId(null);
-        setLoggedMemberId(null);
-        setLoggedPartnerId(null);
-        setShowIntroScreen(false);
-        setCurrentView('LOGIN');
-        setLoginError(
-          check.reason === 'IDLE'
-            ? 'নিরাপত্তার স্বার্থে দীর্ঘ সময় নিষ্ক্রিয় থাকায় আপনার সেশন স্বয়ংক্রিয়ভাবে লগআউট হয়েছে। পুনরায় লগইন করুন।'
-            : 'সেশনের মেয়াদ শেষ হয়েছে বা তথ্য পরিবর্তিত হয়েছে। অনুগ্রহ করে পুনরায় লগইন করুন।'
-        );
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        void checkSessionNow();
       }
-    }, 30000);
+    };
+    document.addEventListener('visibilitychange', handleVisibilityOrFocus);
+    window.addEventListener('focus', handleVisibilityOrFocus);
+
+    const intervalMs = isPortalView ? 1000 : 30000;
+    const interval = window.setInterval(() => {
+      void checkSessionNow();
+    }, intervalMs);
 
     return () => {
       events.forEach((ev) => window.removeEventListener(ev, handleActivity));
+      document.removeEventListener('visibilitychange', handleVisibilityOrFocus);
+      window.removeEventListener('focus', handleVisibilityOrFocus);
       window.clearInterval(interval);
     };
   }, [currentView]);
@@ -762,16 +795,30 @@ export default function App() {
         }
       }
 
-      // 3. Local Member / Partner Authentication (when testing as Cloud Admin, offline, or legacy unsynced local account)
+      // 3. Local Member / Partner Authentication (when testing as Cloud Admin, offline, quota paused, or legacy unsynced local account)
       if (!cloudCred?.wrongCredentials) {
         const memberAuth = await memberService.verifyMemberLogin(cleanId, cleanPass);
         if (memberAuth.success && memberAuth.member) {
+          const gate = portalUsageService.checkLoginAllowed('MEMBER', memberAuth.member.id, memberAuth.member.portalUid || '');
+          if (!gate.allowed) {
+            setLoginError(gate.message || 'আজকের লগইন সীমা পূর্ণ হয়েছে।');
+            return;
+          }
           clearLoginThrottle(cleanId);
           setIsAdminLoggedIn(false);
           setLoggedStaffUserId(null);
           setLoggedPartnerId(null);
           setLoggedMemberId(memberAuth.member.id);
           await createSignedSession('MEMBER_PORTAL', memberAuth.member.id, null);
+          if (cloudCred?.networkError || !isOnline) {
+            setOfflineCacheNotice(
+              lang === 'bn'
+                ? 'ক্লাউড সংযোগ/কোটা সীমার কারণে এই ডিভাইসে সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।'
+                : 'Showing your last synced account info while cloud quota or network is unavailable.'
+            );
+          } else {
+            setOfflineCacheNotice(null);
+          }
           if (isCloudAdminActive || !isOnline || cloudCred?.notFound) {
             await cloudSyncService.ensurePortalPasswordSession('MEMBER', memberAuth.member, cleanPass);
           }
@@ -781,12 +828,26 @@ export default function App() {
 
         const partnerAuth = await partnerService.verifyPartnerLogin(cleanId, cleanPass);
         if (partnerAuth.success && partnerAuth.partner) {
+          const gate = portalUsageService.checkLoginAllowed('PARTNER', partnerAuth.partner.id, partnerAuth.partner.portalUid || '');
+          if (!gate.allowed) {
+            setLoginError(gate.message || 'আজকের লগইন সীমা পূর্ণ হয়েছে।');
+            return;
+          }
           clearLoginThrottle(cleanId);
           setIsAdminLoggedIn(false);
           setLoggedStaffUserId(null);
           setLoggedMemberId(null);
           setLoggedPartnerId(partnerAuth.partner.id);
           await createSignedSession('PARTNER_PORTAL', partnerAuth.partner.id, null);
+          if (cloudCred?.networkError || !isOnline) {
+            setOfflineCacheNotice(
+              lang === 'bn'
+                ? 'ক্লাউড সংযোগ/কোটা সীমার কারণে এই ডিভাইসে সর্বশেষ সংরক্ষিত তথ্য দেখানো হচ্ছে।'
+                : 'Showing your last synced account info while cloud quota or network is unavailable.'
+            );
+          } else {
+            setOfflineCacheNotice(null);
+          }
           if (isCloudAdminActive || !isOnline || cloudCred?.notFound) {
             await cloudSyncService.ensurePortalPasswordSession('PARTNER', partnerAuth.partner, cleanPass);
           }
@@ -886,20 +947,34 @@ export default function App() {
       }
 
       if (match.role === 'MEMBER' && match.memberId) {
+        const gate = portalUsageService.checkLoginAllowed('MEMBER', match.memberId);
+        if (!gate.allowed) {
+          await cloudSyncService.disconnectGoogleCloud();
+          setLoginError(gate.message || 'আজকের লগইন সীমা পূর্ণ হয়েছে।');
+          return;
+        }
         setIsAdminLoggedIn(false);
         setLoggedStaffUserId(null);
         setLoggedPartnerId(null);
         setLoggedMemberId(match.memberId);
+        setOfflineCacheNotice(null);
         await createSignedSession('MEMBER_PORTAL', match.memberId, null);
         setCurrentView('MEMBER_PORTAL');
         return;
       }
 
       if (match.role === 'PARTNER' && match.partnerId) {
+        const gate = portalUsageService.checkLoginAllowed('PARTNER', match.partnerId);
+        if (!gate.allowed) {
+          await cloudSyncService.disconnectGoogleCloud();
+          setLoginError(gate.message || 'আজকের লগইন সীমা পূর্ণ হয়েছে।');
+          return;
+        }
         setIsAdminLoggedIn(false);
         setLoggedStaffUserId(null);
         setLoggedMemberId(null);
         setLoggedPartnerId(match.partnerId);
+        setOfflineCacheNotice(null);
         await createSignedSession('PARTNER_PORTAL', match.partnerId, null);
         setCurrentView('PARTNER_PORTAL');
         return;
@@ -1303,6 +1378,67 @@ export default function App() {
               lang={lang}
               onClose={() => setVerifyCertNumber(null)}
             />
+          )}
+
+          {/* Banking-style Cached / Quota-Pause Notice for Members & Partners */}
+          {offlineCacheNotice && (effectiveView === 'MEMBER_PORTAL' || effectiveView === 'PARTNER_PORTAL') && (
+            <div className="fixed top-2 left-1/2 -translate-x-1/2 z-[110] w-[94%] max-w-lg rounded-2xl bg-amber-50 border border-amber-300 shadow-lg px-4 py-2.5 flex items-center justify-between gap-3 text-xs font-bengali text-amber-900">
+              <span>{offlineCacheNotice}</span>
+              <button
+                type="button"
+                onClick={() => setOfflineCacheNotice(null)}
+                className="px-2 py-0.5 rounded-lg bg-amber-200/70 hover:bg-amber-200 text-amber-900 font-bold cursor-pointer shrink-0"
+              >
+                {lang === 'bn' ? 'ঠিক আছে' : 'OK'}
+              </button>
+            </div>
+          )}
+
+          {/* Banking-style Auto-Logout Countdown Warning Banner (Members & Partners only) */}
+          {sessionWarningSec !== null && (effectiveView === 'MEMBER_PORTAL' || effectiveView === 'PARTNER_PORTAL') && (
+            <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-[120] w-[94%] max-w-md rounded-2xl bg-slate-900 text-white border border-amber-400/50 shadow-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 font-bengali">
+              <div className="text-xs leading-relaxed">
+                <p className="font-bold text-amber-300">
+                  {lang === 'bn' ? 'নিরাপত্তা সতর্কবার্তা' : 'Security Notice'}
+                </p>
+                <p className="text-slate-100">
+                  {lang === 'bn'
+                    ? `নিষ্ক্রিয় থাকায় ${String(sessionWarningSec).replace(/\d/g, (d) => ['০','১','২','৩','৪','৫','৬','৭','৮','৯'][Number(d)] ?? d)} সেকেন্ড পর আপনার অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে লগআউট হবে।`
+                    : `Auto-logout in ${sessionWarningSec}s due to inactivity.`}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    touchSessionActivity();
+                    setSessionWarningSec(null);
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold cursor-pointer"
+                >
+                  {lang === 'bn' ? 'চালু রাখুন' : 'Stay Logged In'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSessionWarningSec(null);
+                    setOfflineCacheNotice(null);
+                    portalUsageService.clearCurrentVisitSession();
+                    clearAllSessions();
+                    if (!cloudSyncService.getState().isCloudAdmin) {
+                      void cloudSyncService.disconnectGoogleCloud();
+                    }
+                    setLoggedMemberId(null);
+                    setLoggedPartnerId(null);
+                    setShowIntroScreen(false);
+                    handleSwitchView('LOGIN');
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold cursor-pointer"
+                >
+                  {lang === 'bn' ? 'লগআউট' : 'Logout'}
+                </button>
+              </div>
+            </div>
           )}
 
           {/* Offline Connectivity Toast Indicator */}

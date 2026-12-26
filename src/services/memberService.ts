@@ -1750,7 +1750,7 @@ class MemberRepository {
       return { success: false, message: 'সদস্য পাওয়া যায়নি।' };
     }
 
-    const cleanUserId = userId.trim().toLowerCase();
+    const cleanUserId = toAsciiDigits(userId).trim().toLowerCase();
     if (!cleanUserId || cleanUserId.length < 3) {
       return { success: false, message: 'ইউজার আইডি অন্তত ৩ অক্ষরের হতে হবে।' };
     }
@@ -1775,7 +1775,6 @@ class MemberRepository {
     }
 
     const passwordHash = await hashPassword(plainPassword);
-    const prevPortalUid = member.portalUid || '';
 
     member.userId = cleanUserId;
     member.hasLoginAccount = true;
@@ -1784,17 +1783,21 @@ class MemberRepository {
     member.forcePasswordChange = true;
     member.updatedAt = new Date().toISOString();
 
-    this.saveMembers();
+    // Save locally without triggering a competing cloud push before portal auth provisioning finishes
+    this.suppressMutationEmit = true;
+    try {
+      this.saveMembers();
+    } finally {
+      this.suppressMutationEmit = false;
+    }
     this.logAudit(actor, 'লগইন একাউন্ট সৃষ্টি', memberId, `ইউজার আইডি ${cleanUserId} সফলভাবে সক্রিয় করা হয়েছে`);
 
     const prov = await cloudSyncService.provisionMemberPortalCredentials(member, plainPassword);
-    if (prov.portalAuthEmail !== member.portalAuthEmail || (prov.cloudSynced && prov.portalUid && prov.portalUid !== member.portalUid)) {
+    if (prov.cloudSynced && prov.portalUid) {
       member.portalAuthEmail = prov.portalAuthEmail;
-      if (prov.cloudSynced && prov.portalUid) {
-        member.portalUid = prov.portalUid;
-      }
-      this.saveMembers();
+      member.portalUid = prov.portalUid;
     }
+    this.saveMembers();
     if (prov.cloudSynced && prov.portalUid) {
       await cloudSyncService.syncMemberDependentPortalUids(member.id, prov.portalUid);
     }
@@ -1837,9 +1840,9 @@ class MemberRepository {
       return { success: false, message: 'লগইন একাউন্ট পাওয়া যায়নি।' };
     }
 
-    const oldUserId = (member.userId || '').trim().toLowerCase();
+    const oldUserId = toAsciiDigits(member.userId || '').trim().toLowerCase();
     const hasUserIdInput = typeof updates.userId === 'string';
-    const cleanNewUserId = hasUserIdInput ? updates.userId!.trim().toLowerCase() : oldUserId;
+    const cleanNewUserId = hasUserIdInput ? toAsciiDigits(updates.userId!).trim().toLowerCase() : oldUserId;
 
     if (hasUserIdInput) {
       if (!cleanNewUserId || cleanNewUserId.length < 3) {
@@ -1870,7 +1873,6 @@ class MemberRepository {
       return { success: false, message: 'পরিবর্তনের জন্য নতুন ইউজার আইডি অথবা নতুন পাসওয়ার্ড দিন।' };
     }
 
-    const prevPortalUid = member.portalUid || '';
     if (userIdChanged) {
       member.userId = cleanNewUserId;
     }
@@ -1881,7 +1883,17 @@ class MemberRepository {
     member.loginStatus = 'ACTIVE';
     member.updatedAt = new Date().toISOString();
 
-    this.saveMembers();
+    if (hasNewPassword) {
+      // Save locally first without firing a competing background sync with old portalUid/portalAuthEmail
+      this.suppressMutationEmit = true;
+      try {
+        this.saveMembers();
+      } finally {
+        this.suppressMutationEmit = false;
+      }
+    } else {
+      this.saveMembers();
+    }
 
     if (userIdChanged && hasNewPassword) {
       this.logAudit(
@@ -1912,24 +1924,22 @@ class MemberRepository {
       const prov = await cloudSyncService.provisionMemberPortalCredentials(member, newPlainPassword);
       cloudSynced = prov.cloudSynced;
       syncIssue = prov.syncIssue;
-      if (prov.portalAuthEmail !== member.portalAuthEmail || (prov.cloudSynced && prov.portalUid && prov.portalUid !== member.portalUid)) {
+      if (prov.cloudSynced && prov.portalUid) {
         member.portalAuthEmail = prov.portalAuthEmail;
-        if (prov.cloudSynced && prov.portalUid) {
-          member.portalUid = prov.portalUid;
-        }
-        this.saveMembers();
+        member.portalUid = prov.portalUid;
       }
+      this.saveMembers();
       if (prov.cloudSynced && prov.portalUid) {
         await cloudSyncService.syncMemberDependentPortalUids(member.id, prov.portalUid);
-      }
-      if (userIdChanged && oldUserId) {
-        const activeAuthEmail =
-          (member.portalAuthEmail || '').trim().toLowerCase() ||
-          `mem_${member.id.toLowerCase()}@portal.bblsomiti.app`;
-        await cloudSyncService.removeStalePortalLookupKeys(
-          [oldUserId],
-          [member.id, member.userId, member.mobileNumber, member.linkedGoogleEmail, activeAuthEmail]
-        );
+        if (userIdChanged && oldUserId) {
+          const activeAuthEmail =
+            (member.portalAuthEmail || '').trim().toLowerCase() ||
+            `mem_${member.id.toLowerCase()}@portal.bblsomiti.app`;
+          await cloudSyncService.removeStalePortalLookupKeys(
+            [oldUserId],
+            [member.id, member.userId, member.mobileNumber, member.linkedGoogleEmail, activeAuthEmail]
+          );
+        }
       }
     } else if (userIdChanged) {
       cloudSynced = await cloudSyncService.syncMemberUserIdChange(member, oldUserId);

@@ -1202,8 +1202,8 @@ class PartnerRepository {
       const prevPortalUid = partner.portalUid || '';
       partner.passwordHash = await hashPassword(params.newPlainPassword);
       const prov = await cloudSyncService.provisionPartnerPortalCredentials(partner, params.newPlainPassword);
-      partner.portalAuthEmail = prov.portalAuthEmail;
       if (prov.cloudSynced && prov.portalUid) {
+        partner.portalAuthEmail = prov.portalAuthEmail;
         partner.portalUid = prov.portalUid;
       }
       cloudSynced = prov.cloudSynced;

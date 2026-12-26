@@ -3000,6 +3000,8 @@ class CloudSyncService {
     const allOk = succeededCount > 0 && !hadError && !hitQuota && !this.isWriteQuotaPaused();
     if (allOk) {
       this.lastPortalDirSignatures.set(sigKey, sigVal);
+    } else {
+      this.lastPortalDirSignatures.delete(sigKey);
     }
     return allOk;
   }
@@ -3049,11 +3051,11 @@ class CloudSyncService {
       prov = await provisionPortalFirebaseAccount(portalAuthEmail, rawPassword);
     }
 
-    const portalUid = prov.uid || member.portalUid;
+    const portalUid = prov.uid;
     if (prov.authDisabled) {
       return {
         portalUid: undefined,
-        portalAuthEmail,
+        portalAuthEmail: (member.portalAuthEmail || '').trim().toLowerCase() || portalAuthEmail,
         authDisabled: true,
         cloudSynced: false,
         syncIssue: 'AUTH_DISABLED',
@@ -3063,7 +3065,7 @@ class CloudSyncService {
     if (!portalUid) {
       return {
         portalUid: undefined,
-        portalAuthEmail,
+        portalAuthEmail: (member.portalAuthEmail || '').trim().toLowerCase() || portalAuthEmail,
         authDisabled: prov.authDisabled,
         cloudSynced: false,
         syncIssue: prov.error === 'auth/timeout' ? 'TIMEOUT' : 'NETWORK_OR_PERMISSION',
@@ -3072,6 +3074,13 @@ class CloudSyncService {
 
     const cleanId = sanitizeDocId(member.id, 'M');
     this.lastPortalDirSignatures.delete(`MEMBER:${cleanId}`);
+    try {
+      const savedSigs = readLocalJson<Record<string, string>>('bbl_portal_dir_sigs_v1', {});
+      if (savedSigs && typeof savedSigs === 'object' && `MEMBER:${cleanId}` in savedSigs) {
+        delete savedSigs[`MEMBER:${cleanId}`];
+        writeLocalJson('bbl_portal_dir_sigs_v1', savedSigs);
+      }
+    } catch {}
 
     const enriched = { ...member, portalUid, portalAuthEmail };
     let timedOut = false;
@@ -3100,7 +3109,7 @@ class CloudSyncService {
       timerId = setTimeout(() => {
         timedOut = true;
         resolve(false);
-      }, 12000);
+      }, 20000);
     });
     const syncOk = await Promise.race([syncTask, fastTimeout]).finally(() => {
       if (timerId !== null) clearTimeout(timerId);
@@ -3113,7 +3122,7 @@ class CloudSyncService {
 
     return {
       portalUid: undefined,
-      portalAuthEmail,
+      portalAuthEmail: (member.portalAuthEmail || '').trim().toLowerCase() || portalAuthEmail,
       authDisabled: prov.authDisabled,
       cloudSynced: false,
       syncIssue: this.isWriteQuotaPaused() ? 'QUOTA_PAUSED' : timedOut ? 'TIMEOUT' : 'NETWORK_OR_PERMISSION',
@@ -3663,11 +3672,11 @@ class CloudSyncService {
       prov = await provisionPortalFirebaseAccount(portalAuthEmail, rawPassword);
     }
 
-    const portalUid = prov.uid || partner.portalUid;
+    const portalUid = prov.uid;
     if (prov.authDisabled) {
       return {
         portalUid: undefined,
-        portalAuthEmail,
+        portalAuthEmail: (partner.portalAuthEmail || '').trim().toLowerCase() || portalAuthEmail,
         authDisabled: true,
         cloudSynced: false,
         syncIssue: 'AUTH_DISABLED',
@@ -3677,7 +3686,7 @@ class CloudSyncService {
     if (!portalUid) {
       return {
         portalUid: undefined,
-        portalAuthEmail,
+        portalAuthEmail: (partner.portalAuthEmail || '').trim().toLowerCase() || portalAuthEmail,
         authDisabled: prov.authDisabled,
         cloudSynced: false,
         syncIssue: prov.error === 'auth/timeout' ? 'TIMEOUT' : 'NETWORK_OR_PERMISSION',
@@ -3686,6 +3695,13 @@ class CloudSyncService {
 
     const cleanId = sanitizeDocId(partner.id, 'PTR');
     this.lastPortalDirSignatures.delete(`PARTNER:${cleanId}`);
+    try {
+      const savedSigs = readLocalJson<Record<string, string>>('bbl_portal_dir_sigs_v1', {});
+      if (savedSigs && typeof savedSigs === 'object' && `PARTNER:${cleanId}` in savedSigs) {
+        delete savedSigs[`PARTNER:${cleanId}`];
+        writeLocalJson('bbl_portal_dir_sigs_v1', savedSigs);
+      }
+    } catch {}
 
     const enriched = { ...partner, portalUid, portalAuthEmail };
     let timedOut = false;
@@ -3714,7 +3730,7 @@ class CloudSyncService {
       timerId = setTimeout(() => {
         timedOut = true;
         resolve(false);
-      }, 12000);
+      }, 20000);
     });
     const syncOk = await Promise.race([syncTask, fastTimeout]).finally(() => {
       if (timerId !== null) clearTimeout(timerId);
@@ -3727,7 +3743,7 @@ class CloudSyncService {
 
     return {
       portalUid: undefined,
-      portalAuthEmail,
+      portalAuthEmail: (partner.portalAuthEmail || '').trim().toLowerCase() || portalAuthEmail,
       authDisabled: prov.authDisabled,
       cloudSynced: false,
       syncIssue: this.isWriteQuotaPaused() ? 'QUOTA_PAUSED' : timedOut ? 'TIMEOUT' : 'NETWORK_OR_PERMISSION',
@@ -3834,6 +3850,16 @@ class CloudSyncService {
         targetId: string;
         portalUid: string;
       };
+
+      // Enforce Admin-configured daily login limit / block BEFORE burning Auth + collection hydration reads
+      const loginGate = portalUsageService.checkLoginAllowed(dirData.role, dirData.targetId, dirData.portalUid);
+      if (!loginGate.allowed) {
+        return {
+          success: false,
+          notFound: false,
+          message: loginGate.message || 'আজকের লগইন সীমা পূর্ণ হয়েছে।',
+        };
+      }
 
       this.pendingPortalActorHint = { role: dirData.role, actorId: dirData.targetId };
 
@@ -5997,6 +6023,12 @@ class CloudSyncService {
         continue;
       }
 
+      const oneTimeOnlyCols = isPartnerUser
+        ? new Set(['members', 'loans', 'member_receipts', 'businesses', 'transactions'])
+        : isPasswordSession
+        ? new Set(['loans', 'member_receipts'])
+        : new Set<string>();
+
       const usePartnerQuery = isPartnerUser && partnerSharedCols.has(colName);
       const q = usePartnerQuery
         ? isPasswordSession
@@ -6006,84 +6038,113 @@ class CloudSyncService {
         ? query(collection(db, colName), where('portalUid', '==', scopeValue))
         : query(collection(db, colName), where('authorizedEmails', 'array-contains', scopeValue));
 
+      const applyColSnapshot = async (snap: any, isInitial: boolean) => {
+        colInitiallyLoaded = true;
+        let docIds = snap.docs.map((d: any) => d.id);
+        let docs = snap.docs.map((d: any) => d.data());
+
+        if (isInitial && isPartnerUser && !isPasswordSession && colName === 'partners' && docs.length === 0 && email) {
+          try {
+            const authPartnerSnap = await this.withOpTimeout(
+              getDocs(query(collection(db, 'partners'), where('authorizedEmails', 'array-contains', email))),
+              8_000,
+              'scoped_partner_email_fallback'
+            );
+            if (!authPartnerSnap.empty) {
+              docIds = authPartnerSnap.docs.map((d: any) => d.id);
+              docs = authPartnerSnap.docs.map((d: any) => d.data());
+            }
+          } catch {}
+        }
+
+        if (isInitial && !isPartnerUser && colName === 'members' && docs.length === 0 && portalUid) {
+          const cachedMembers = getCloudEntitySnapshot('members', 'bbl_somiti_members_v1');
+          const cachedSelf = cachedMembers.find((m) => String(m?.portalUid || '').trim() === portalUid);
+          if (cachedSelf?.id) {
+            try {
+              const directSnap = await this.withOpTimeout(
+                getDoc(doc(db, 'members', sanitizeDocId(cachedSelf.id, 'M'))),
+                8_000,
+                'scoped_member_direct'
+              );
+              if (directSnap.exists()) {
+                docIds = [directSnap.id];
+                docs = [directSnap.data()];
+              }
+            } catch {
+              // keep guard below
+            }
+          }
+        }
+
+        this.trackKnownIds(colName, docIds);
+        if (colName === 'partners' || colName === 'members') {
+          const nextEmails = new Set(this.scopedAdminEmails);
+          for (const d of docs) {
+            if (Array.isArray(d?.authorizedEmails)) {
+              for (const ae of d.authorizedEmails) {
+                const cleanAe = String(ae || '').trim().toLowerCase();
+                if (cleanAe.includes('@') && cleanAe !== email) {
+                  nextEmails.add(cleanAe);
+                }
+              }
+            }
+          }
+          this.scopedAdminEmails = Array.from(nextEmails);
+        }
+
+        if (
+          this.shouldApplyScopedCollectionDocs(colName, docs, {
+            isPartnerUser,
+            isPasswordSession,
+            isSamePortalUser: isInitial ? isSamePortalUser : true,
+            portalUid,
+          })
+        ) {
+          let keys: string[] = [];
+          runWithRemoteSyncLock(() => {
+            keys = this.applyScopedCollectionDocs(colName, docs, {
+              preserveLocalOnPartial: false,
+              replaceAllFinancialKinds: true,
+            });
+            if (!isInitial) {
+              keys.push(...this.runPostScopedListenerHealing(colName, isPartnerUser));
+            }
+          });
+          if (isInitial && touchedKeys) touchedKeys.push(...keys);
+          else if (keys.length > 0) emitCloudSyncApplied(Array.from(new Set(keys)));
+          if (!isInitial) {
+            this.emitState({
+              lastSyncedAt: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            });
+          }
+        }
+      };
+
       let colInitiallyLoaded = false;
+
+      // Quota Optimization: Read heavy reference collections once on login instead of keeping continuous
+      // real-time listeners open. Financial accuracy stays 100% identical to Admin's Firestore totals.
+      if (oneTimeOnlyCols.has(colName)) {
+        tasks.push(
+          this.withOpTimeout(getDocs(q), 18_000, `scoped_once_${colName}`)
+            .then((snap) => applyColSnapshot(snap, true))
+            .catch((err) => {
+              if (this.isQuotaExceededError(err)) {
+                this.triggerQuotaCooldown(err);
+              }
+              failedColsOut?.add(colName);
+            })
+        );
+        continue;
+      }
+
       tasks.push(
         this.subscribeOnceAndContinue(
           q,
           colName,
           async (snap) => {
-            colInitiallyLoaded = true;
-            let docIds = snap.docs.map((d: any) => d.id);
-            let docs = snap.docs.map((d: any) => d.data());
-
-            if (isPartnerUser && !isPasswordSession && colName === 'partners' && docs.length === 0 && email) {
-              try {
-                const authPartnerSnap = await this.withOpTimeout(
-                  getDocs(query(collection(db, 'partners'), where('authorizedEmails', 'array-contains', email))),
-                  8_000,
-                  'scoped_partner_email_fallback'
-                );
-                if (!authPartnerSnap.empty) {
-                  docIds = authPartnerSnap.docs.map((d: any) => d.id);
-                  docs = authPartnerSnap.docs.map((d: any) => d.data());
-                }
-              } catch {}
-            }
-
-            if (!isPartnerUser && colName === 'members' && docs.length === 0 && portalUid) {
-              const cachedMembers = getCloudEntitySnapshot('members', 'bbl_somiti_members_v1');
-              const cachedSelf = cachedMembers.find((m) => String(m?.portalUid || '').trim() === portalUid);
-              if (cachedSelf?.id) {
-                try {
-                  const directSnap = await this.withOpTimeout(
-                    getDoc(doc(db, 'members', sanitizeDocId(cachedSelf.id, 'M'))),
-                    8_000,
-                    'scoped_member_direct'
-                  );
-                  if (directSnap.exists()) {
-                    docIds = [directSnap.id];
-                    docs = [directSnap.data()];
-                  }
-                } catch {
-                  // keep guard below
-                }
-              }
-            }
-
-            this.trackKnownIds(colName, docIds);
-            if (colName === 'partners' || colName === 'members') {
-              const nextEmails = new Set(this.scopedAdminEmails);
-              for (const d of docs) {
-                if (Array.isArray(d?.authorizedEmails)) {
-                  for (const ae of d.authorizedEmails) {
-                    const cleanAe = String(ae || '').trim().toLowerCase();
-                    if (cleanAe.includes('@') && cleanAe !== email) {
-                      nextEmails.add(cleanAe);
-                    }
-                  }
-                }
-              }
-              this.scopedAdminEmails = Array.from(nextEmails);
-            }
-
-            if (
-              this.shouldApplyScopedCollectionDocs(colName, docs, {
-                isPartnerUser,
-                isPasswordSession,
-                isSamePortalUser,
-                portalUid,
-              })
-            ) {
-              let keys: string[] = [];
-              runWithRemoteSyncLock(() => {
-                keys = this.applyScopedCollectionDocs(colName, docs, {
-                  preserveLocalOnPartial: false,
-                  replaceAllFinancialKinds: true,
-                });
-              });
-              if (touchedKeys) touchedKeys.push(...keys);
-              else if (keys.length > 0) emitCloudSyncApplied(Array.from(new Set(keys)));
-            }
+            await applyColSnapshot(snap, true);
           },
           (snap) => {
             const wasUnloaded = !colInitiallyLoaded;
@@ -6095,29 +6156,7 @@ class CloudSyncService {
             if (!wasUnloaded && snap.docChanges().length === 0) {
               return;
             }
-            const docs = snap.docs.map((d: any) => d.data());
-            if (
-              !this.shouldApplyScopedCollectionDocs(colName, docs, {
-                isPartnerUser,
-                isPasswordSession,
-                isSamePortalUser: true,
-                portalUid,
-              })
-            ) {
-              return;
-            }
-            let keys: string[] = [];
-            runWithRemoteSyncLock(() => {
-              keys = this.applyScopedCollectionDocs(colName, docs, {
-                preserveLocalOnPartial: false,
-                replaceAllFinancialKinds: true,
-              });
-              keys.push(...this.runPostScopedListenerHealing(colName, isPartnerUser));
-            });
-            if (keys.length > 0) emitCloudSyncApplied(Array.from(new Set(keys)));
-            this.emitState({
-              lastSyncedAt: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-            });
+            void applyColSnapshot(snap, false);
           },
           {
             swallowFirstError: true,

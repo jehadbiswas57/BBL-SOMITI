@@ -31,7 +31,9 @@ const THROTTLE_STORAGE_KEY = 'bbl_login_throttle_v1';
 
 const ADMIN_SALT = 'BBL_SOMITI_SUPER_ADMIN_SALT_2026_V2';
 const SESSION_MAX_AGE_MS = 12 * 60 * 60 * 1000; // 12 hours max session
-export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 mins auto-logout
+export const SESSION_IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 mins auto-logout for Admin/Staff
+export const PORTAL_IDLE_TIMEOUT_MS = 3 * 60 * 1000; // 3 mins banking-style auto-logout for Member/Partner
+export const PORTAL_WARNING_BEFORE_MS = 30 * 1000; // Show warning banner 30s before auto-logout
 const MAX_FAILED_ATTEMPTS = 5;
 const LOCKOUT_DURATION_MS = 3 * 60 * 1000; // 3 minutes lockout
 
@@ -273,6 +275,30 @@ async function computeSessionSig(
   return sha256Hex(`${view}|${actorId}|${staffUserId || ''}|${issuedAt}|${expiresAt}|${secret}`);
 }
 
+export function getSessionIdleTimeoutMs(view: PortalSessionView): number {
+  return view === 'DASHBOARD' ? SESSION_IDLE_TIMEOUT_MS : PORTAL_IDLE_TIMEOUT_MS;
+}
+
+export function hasTabPortalSession(expectedView: 'MEMBER_PORTAL' | 'PARTNER_PORTAL'): string | null {
+  try {
+    const raw = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as SignedSessionPayload;
+    if (
+      parsed &&
+      parsed.view === expectedView &&
+      parsed.actorId &&
+      Date.now() <= parsed.expiresAt &&
+      Date.now() - parsed.lastActivity <= getSessionIdleTimeoutMs(expectedView)
+    ) {
+      return parsed.actorId;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export async function createSignedSession(
   view: PortalSessionView,
   actorId: string,
@@ -296,28 +322,57 @@ export async function createSignedSession(
     // Clear any competing portal sessions first
     clearAllSessions();
 
-    localStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(payload));
-    localStorage.setItem('bbl_active_view', view);
-
     if (view === 'DASHBOARD') {
+      localStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(payload));
+      localStorage.setItem('bbl_active_view', view);
       localStorage.setItem('bbl_admin_logged_in', 'true');
       if (staffUserId) {
         localStorage.setItem('bbl_logged_staff_userid', staffUserId);
       }
-    } else if (view === 'MEMBER_PORTAL') {
-      localStorage.setItem('bbl_logged_member_id', actorId);
-    } else if (view === 'PARTNER_PORTAL') {
-      localStorage.setItem('bbl_logged_partner_id', actorId);
+    } else {
+      // Banking-style tab-lifetime session for Members & Partners: closing tab/browser forces fresh login
+      sessionStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(payload));
+      localStorage.setItem('bbl_active_view', view);
+      if (view === 'MEMBER_PORTAL') {
+        localStorage.setItem('bbl_logged_member_id', actorId);
+      } else if (view === 'PARTNER_PORTAL') {
+        localStorage.setItem('bbl_logged_partner_id', actorId);
+      }
     }
   } catch {
     // ignore
   }
 }
 
-export async function verifyActiveSession(): Promise<{ valid: boolean; session?: SignedSessionPayload; reason?: 'EXPIRED' | 'IDLE' | 'TAMPERED' | 'NONE' }> {
+export async function verifyActiveSession(): Promise<{
+  valid: boolean;
+  session?: SignedSessionPayload;
+  reason?: 'EXPIRED' | 'IDLE' | 'TAMPERED' | 'NONE';
+  remainingIdleMs?: number;
+}> {
   try {
-    const raw = localStorage.getItem(SESSION_TOKEN_KEY);
+    const tabRaw = (() => {
+      try {
+        return sessionStorage.getItem(SESSION_TOKEN_KEY);
+      } catch {
+        return null;
+      }
+    })();
+    const localRaw = (() => {
+      try {
+        return localStorage.getItem(SESSION_TOKEN_KEY);
+      } catch {
+        return null;
+      }
+    })();
+
+    const raw = tabRaw || localRaw;
     if (!raw) {
+      // If a stale member/partner view marker survived tab close, wipe it cleanly
+      const activeView = localStorage.getItem('bbl_active_view');
+      if (activeView === 'MEMBER_PORTAL' || activeView === 'PARTNER_PORTAL') {
+        clearAllSessions();
+      }
       return { valid: false, reason: 'NONE' };
     }
     const parsed = JSON.parse(raw) as SignedSessionPayload;
@@ -326,13 +381,21 @@ export async function verifyActiveSession(): Promise<{ valid: boolean; session?:
       return { valid: false, reason: 'TAMPERED' };
     }
 
+    // Enforce tab-lifetime security: never honor a persisted localStorage token for Member/Partner portals
+    if (!tabRaw && (parsed.view === 'MEMBER_PORTAL' || parsed.view === 'PARTNER_PORTAL')) {
+      clearAllSessions();
+      return { valid: false, reason: 'NONE' };
+    }
+
     const now = Date.now();
     if (now > parsed.expiresAt) {
       clearAllSessions();
       return { valid: false, reason: 'EXPIRED' };
     }
 
-    if (now - parsed.lastActivity > SESSION_IDLE_TIMEOUT_MS) {
+    const idleLimitMs = getSessionIdleTimeoutMs(parsed.view);
+    const elapsedIdle = now - parsed.lastActivity;
+    if (elapsedIdle > idleLimitMs) {
       clearAllSessions();
       return { valid: false, reason: 'IDLE' };
     }
@@ -373,7 +436,11 @@ export async function verifyActiveSession(): Promise<{ valid: boolean; session?:
       }
     }
 
-    return { valid: true, session: parsed };
+    return {
+      valid: true,
+      session: parsed,
+      remainingIdleMs: Math.max(0, idleLimitMs - elapsedIdle),
+    };
   } catch {
     clearAllSessions();
     return { valid: false, reason: 'TAMPERED' };
@@ -381,12 +448,26 @@ export async function verifyActiveSession(): Promise<{ valid: boolean; session?:
 }
 
 export function touchSessionActivity(): void {
+  const now = Date.now();
   try {
-    const raw = localStorage.getItem(SESSION_TOKEN_KEY);
-    if (!raw) return;
-    const parsed = JSON.parse(raw) as SignedSessionPayload;
+    const tabRaw = sessionStorage.getItem(SESSION_TOKEN_KEY);
+    if (tabRaw) {
+      const parsed = JSON.parse(tabRaw) as SignedSessionPayload;
+      if (parsed && typeof parsed === 'object') {
+        parsed.lastActivity = now;
+        sessionStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(parsed));
+      }
+      return;
+    }
+  } catch {
+    // ignore
+  }
+  try {
+    const localRaw = localStorage.getItem(SESSION_TOKEN_KEY);
+    if (!localRaw) return;
+    const parsed = JSON.parse(localRaw) as SignedSessionPayload;
     if (parsed && typeof parsed === 'object') {
-      parsed.lastActivity = Date.now();
+      parsed.lastActivity = now;
       localStorage.setItem(SESSION_TOKEN_KEY, JSON.stringify(parsed));
     }
   } catch {
@@ -395,6 +476,11 @@ export function touchSessionActivity(): void {
 }
 
 export function clearAllSessions(): void {
+  try {
+    sessionStorage.removeItem(SESSION_TOKEN_KEY);
+  } catch {
+    // ignore
+  }
   try {
     localStorage.removeItem(SESSION_TOKEN_KEY);
     localStorage.removeItem('bbl_admin_logged_in');
